@@ -1,0 +1,677 @@
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'DM Sans',sans-serif;
+}
+
+body{
+    background:#f8fafc;
+}
+
+/* Layout */
+
+.laporan-layout{
+    display:grid;
+    grid-template-columns:220px 1fr;
+    margin-top:86px;
+    min-height:calc(100vh - 86px);
+}
+
+/* Sidebar */
+
+.laporan-sidebar{
+    background:#fff;
+    border-right:1px solid #e5e7eb;
+}
+
+.laporan-menu{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    height:80px;
+    padding-left:46px;
+    border-left:4px solid transparent;
+    font-size:15px;
+    font-weight:800;
+    text-decoration:none;
+    color:#111827;
+}
+
+.laporan-menu svg{
+    width:18px;
+    height:18px;
+    flex:0 0 auto;
+    stroke-width:2.25;
+    color:#111827;
+}
+
+.laporan-menu.active,
+.laporan-menu:hover{
+    border-left-color:#ffd400;
+    background:linear-gradient(90deg,rgba(255,212,0,.25),rgba(255,212,0,.055));
+    color:#7a6200;
+}
+
+.laporan-menu.active svg,
+.laporan-menu:hover svg{
+    color:#7a6200;
+}
+
+/* Content */
+
+.laporan-content{
+    padding:40px;
+}
+
+.laporan-page-title{
+    font-size:20px;
+    font-weight:800;
+    margin-bottom:20px;
+}
+
+/* Panel */
+
+.report-panel{
+    border:1px solid #c8ced6;
+    background:#f8fafc;
+    min-height:340px;
+    padding:22px;
+}
+
+.report-filter-row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+}
+
+.report-label{
+    font-size:18px;
+    font-weight:800;
+}
+
+.report-select{
+    width:250px;
+    height:48px;
+    border:1px solid #d1d5db;
+    border-radius:5px;
+    background:#fff;
+    padding:0 14px;
+}
+
+/* Buttons */
+
+.btn-report{
+    height:42px;
+    padding:0 24px;
+    border:none;
+    border-radius:4px;
+    background:#3f51b5;
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.icon-btn{
+    border:none;
+    background:none;
+    cursor:pointer;
+}
+
+.icon-btn img{
+    width:34px;
+    height:34px;
+}
+
+/* Search */
+
+.report-search-row{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:60px;
+}
+
+.report-search{
+    width:280px;
+    height:46px;
+    display:flex;
+    border:1px solid #d1d5db;
+    border-radius:5px;
+    overflow:hidden;
+    background:#fff;
+}
+
+.report-search input{
+    flex:1;
+    border:none;
+    padding:0 16px;
+    outline:none;
+}
+
+.report-search button{
+    width:48px;
+    border:none;
+    background:#fff;
+    font-size:26px;
+    cursor:pointer;
+}
+
+/* Empty */
+
+.report-empty{
+    margin-top:40px;
+    font-size:16px;
+}
+
+/* Pagination */
+
+.report-pagination{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:20px;
+    margin-top:60px;
+    color:#64748b;
+    font-size:14px;
+}
+
+/* Laporan data eMARRIS */
+.report-page {
+    padding: 36px;
+}
+
+.report-page .laporan-page-title {
+    margin-bottom: 20px;
+    color: #334155;
+    font-size: 20px;
+}
+
+.report-filter-card {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) auto auto auto;
+    gap: 18px;
+    align-items: end;
+    padding: 26px;
+    background: #fff;
+    border: 1px solid rgba(15, 76, 129, .06);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(15, 76, 129, .07);
+}
+
+.report-field {
+    display: grid;
+    gap: 9px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.report-field select {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    color: #0f172a;
+    background: #fff;
+    border: 1px solid #dbe3ec;
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+}
+
+.generate-report-btn {
+    height: 48px;
+    padding: 0 28px;
+    color: #fff;
+    background: #2563eb;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+.report-download-btn {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    border-radius: 8px;
+}
+
+.report-download-btn.pdf {
+    background: #dc2626;
+}
+
+.report-download-btn.excel {
+    background: #16a34a;
+}
+
+.report-download-btn svg {
+    width: 21px;
+    height: 21px;
+}
+
+
+.report-data-card {
+    position: relative;
+    min-height: 460px;
+    margin-top: 26px;
+    padding: 26px;
+    background: #fff;
+    border: 1px solid rgba(15, 76, 129, .06);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(15, 76, 129, .07);
+}
+
+
+.report-data-card.is-loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: rgba(255, 255, 255, .55);
+    cursor: progress;
+    border-radius: inherit;
+}
+
+.report-data-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.report-data-heading h3 {
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.report-search-box {
+    width: 280px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid #dbe3ec;
+    border-radius: 8px;
+}
+
+.report-search-box svg {
+    width: 19px;
+    height: 19px;
+    color: #94a3b8;
+}
+
+.report-search-box input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    outline: 0;
+    color: #334155;
+    font-size: 14px;
+}
+
+.report-table-wrap {
+    position: relative;
+    min-height: 310px;
+    overflow-x: auto;
+}
+
+.report-applied-filters {
+    margin: 18px 0 22px;
+    color: #020617;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.report-applied-filters p {
+    margin: 0;
+}
+
+.report-applied-filters strong {
+    font-weight: 800;
+}
+
+.report-applied-filters.is-hidden {
+    display: none;
+}
+
+.report-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+.report-table th {
+    padding: 14px 16px;
+    color: #64748b;
+    background: #f5f7fa;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.report-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.report-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.report-table td {
+    padding: 15px 16px;
+    color: #475569;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.report-table tfoot td {
+    padding: 14px 16px;
+    color: #000;
+    background: #ffffff;
+    border-top: 1px solid #d6dde7;
+    font-size: 17px;
+    font-weight: 900;
+    text-align: center;
+}
+
+.report-total-row td:first-child {
+    text-align: right;
+}
+
+.report-table td strong,
+.report-table td small {
+    display: block;
+}
+
+.report-table td strong {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.report-table td small {
+    margin-top: 2px;
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.report-status {
+    display: inline-flex;
+    padding: 4px 10px;
+    color: #166534;
+    background: #dcfce7;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.report-empty-state {
+    position: absolute;
+    inset: 70px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.report-empty-state.is-hidden {
+    display: none;
+}
+
+.report-empty-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+    background: #f1f5f9;
+    border-radius: 999px;
+}
+
+.report-empty-icon svg {
+    width: 27px;
+    height: 27px;
+}
+
+.report-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 12px;
+    padding-top: 14px;
+    color: #94a3b8;
+    border-top: 1px solid #edf2f7;
+    font-size: 12px;
+}
+
+.report-table-footer select {
+    color: #64748b;
+    background: transparent;
+    outline: 0;
+}
+
+.report-pagination-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.report-pagination-buttons button,
+.report-pagination-buttons span {
+    min-width: 38px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dbe3ec;
+    border-radius: 7px;
+}
+
+.report-pagination-buttons span {
+    color: #fff;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+.report-pagination-buttons button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 1100px) {
+    .report-filter-card {
+        grid-template-columns: 1fr 1fr auto auto auto;
+    }
+}
+
+@media (max-width: 800px) {
+    .report-filter-card {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .generate-report-btn {
+        grid-column: 1 / -1;
+    }
+
+    .report-data-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .report-search-box {
+        width: 100%;
+    }
+
+}
+
+@media print {
+    .emarris-nav,
+    .laporan-sidebar,
+    .report-filter-card,
+    .report-search-box,
+    .report-table-footer {
+        display: none !important;
+    }
+
+
+    .laporan-layout,
+    .laporan-content {
+        display: block;
+        margin: 0;
+        padding: 0;
+    }
+
+    .report-data-card {
+        box-shadow: none;
+        border: 0;
+    }
+}
+
+/* Statistik eMARRIS */
+.statistik-content {
+    padding: 36px;
+}
+
+.statistik-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 16px;
+}
+
+.statistik-heading .laporan-page-title {
+    margin-bottom: 5px;
+    font-size: 20px;
+}
+
+.statistik-heading p,
+.statistik-heading span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.statistik-heading p.is-ready {
+    color: #15803d;
+}
+
+.statistik-heading p.has-error {
+    color: #dc2626;
+}
+
+.statistik-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.laporan-card.statistik-card {
+    min-width: 0;
+    height: 380px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid rgba(15, 76, 129, .06);
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(15, 76, 129, .1);
+}
+
+.laporan-card-header {
+    position: relative;
+    min-height: 30px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0 38px;
+}
+
+.laporan-card-header h3 {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.export-buttons {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.export-buttons button {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: #6331a4;
+    border-radius: 3px;
+}
+
+.export-buttons button.pdf,
+.export-buttons button.data-download {
+    background: #ef5350;
+}
+
+.export-buttons button {
+    cursor: pointer;
+    transition: transform .15s ease, filter .15s ease;
+}
+
+.export-buttons button:hover {
+    filter: brightness(.92);
+    transform: translateY(-1px);
+}
+
+.export-buttons button:active {
+    transform: translateY(0);
+}
+
+.export-buttons svg {
+    width: 17px;
+    height: 17px;
+}
+
+.statistik-chart {
+    position: relative;
+    height: 314px;
+    margin-top: 2px;
+}
+
+.statistik-chart canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+@media (max-width: 1024px) {
+    .laporan-layout {
+        grid-template-columns: 1fr;
+        margin-top: 72px;
+    }
+
+    .laporan-sidebar {
+        display: none;
+    }
+
+    .statistik-grid {
+        grid-template-columns: 1fr;
+    }
+}

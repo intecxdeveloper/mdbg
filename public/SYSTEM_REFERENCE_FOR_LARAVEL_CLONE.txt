@@ -1,0 +1,1932 @@
+================================================================================
+SMARTCITY WEB ANGULAR — FULL SYSTEM REFERENCE
+Purpose: Blueprint to rebuild this system in Laravel + Tailwind CSS
+Generated from project audit — read-only documentation, no code changes
+================================================================================
+
+TABLE OF CONTENTS
+-----------------
+1.  Project Summary
+2.  Current Tech Stack vs Laravel Target
+3.  External Systems & Base URLs
+4.  User Journey (Login → Logout)
+5.  Authentication & Authorization
+6.  Application Routes (All Pages)
+7.  Module Picker & Access Control
+8.  Module-by-Module Feature Breakdown
+9.  Shared UI Components
+10. REST API Endpoints (Main Backend)
+11. EPBT PHP Endpoints (Secondary Backend)
+12. GeoServer / Spatial Services
+13. Map Layers (WMS / WFS)
+14. State / Session Data Model (NGXS → Laravel equivalent)
+15. Reports & Export Formats
+16. MODULE → PAGE → API, MAP LAYERS & UI INVENTORY (MASTER)
+17. Complete REST API Index (all endpoints + payloads)
+18. GeoServer & EPBT Endpoint Index (by page)
+19. Laravel Migration Notes
+20. Suggested Laravel Route Structure
+21. Suggested Laravel Controller/Service Map
+
+================================================================================
+1. PROJECT SUMMARY
+================================================================================
+
+System name     : SmartCity Web (SmartCityWeb / smart-city-web)
+Client context  : MDBG (Majlis Daerah Batu Gajah) municipal GIS & revenue system
+App type        : Single Page Application (Angular 12) — hash routing (#/)
+Primary purpose : Multi-module dashboard for municipal operations:
+                  - Executive Information System (EIS)
+                  - Smart Facility (public facilities, parking, street lamps)
+                  - Smart License (business licensing / pelesenan)
+                  - Smart Assessment (property tax / taksiran & sewaan)
+                  - eMARRIS (road maintenance — jalan marris, bonggol, signboards, lamps)
+                  - Drone Data (aerial imagery upload & GIS overlay)
+                  - Admin (user access, audit trail, PBT settings)
+                  - Legacy: Waste management, Complaint (partially wired)
+
+Backend split   :
+  A) Main REST API  → Laravel/PHP at /web-serviceMDBG/public/api
+  B) EPBT scripts   → PHP at /epbtMDBG (payment & GIS status data)
+  C) GeoServer      → Port 8090, workspace MDBG (WMS/WFS spatial layers)
+  D) Static assets  → Images/icons at /smartx_mdbg_img and /mdbg_icon
+
+================================================================================
+2. CURRENT TECH STACK vs LARAVEL TARGET
+================================================================================
+
+CURRENT (Angular)                    | LARAVEL + TAILWIND TARGET
+-------------------------------------|------------------------------------------
+Angular 12                           | Laravel 10/11 (Blade or Livewire/Inertia)
+Angular Material + Bootstrap 5       | Tailwind CSS
+OpenLayers (ol) 6.6 for maps         | OpenLayers JS OR Leaflet (keep same GeoServer URLs)
+NGXS state management                | Laravel Session + Eloquent models / Livewire state
+RxJS HTTP                            | Laravel Http client / Axios from frontend
+Hash routing (#/)                    | Standard Laravel web routes (or Inertia SPA)
+CustomHttpInterceptor (Bearer token) | Laravel Sanctum / session middleware
+Angular CLI build → static dist      | Blade views or Vite-built JS assets
+Highcharts / Chart.js / ngx-charts   | Chart.js or ApexCharts in Tailwind layout
+jspdf / html2canvas for PDF export   | Laravel DomPDF / Snappy OR keep client-side export
+proxy.conf.json (dev only)           | Laravel route proxy or direct API calls
+
+================================================================================
+3. EXTERNAL SYSTEMS & BASE URLs
+================================================================================
+
+PRODUCTION (active in environment.ts / environment.prod.ts)
+-------------------------------------------------------------
+Main API base     : http://175.139.242.50/web-serviceMDBG/public/api
+GeoServer host    : http://175.139.242.50:8090
+GeoServer WMS     : http://175.139.242.50:8090/geoserver/MDBG/wms
+GeoServer WFS base: http://175.139.242.50:8090/geoserver/MDBG/ows?service=
+File upload API   : http://175.139.242.50/web-serviceMDBG/public/api/upload_file
+Image assets      : http://175.139.242.50/smartx_mdbg_img
+Local icons       : http://175.139.242.50/mdbg_icon
+EPBT scripts base : http://175.139.242.50/epbtMDBG
+
+DEV PROXY (ng serve only — proxy.conf.json)
+--------------------------------------------
+/api/*  →  http://175.139.242.50/web-serviceMDBG/public
+
+COMMENTED ALTERNATE SERVERS (not active, in env files)
+------------------------------------------------------
+http://mdbgis.mdbg.gov.my/...
+http://127.0.0.1:8070/api
+http://172.16.60.100/...
+http://mdbgeis_web_service.test:85/api
+
+HARDCODED DEV GEO SERVER (some components — replace in Laravel clone)
+----------------------------------------------------------------------
+http://localhost:8080/geoserver/localTest/wms
+http://localhost:8000/geoserver/localTest/wms
+http://localhost:8080/geoserver/kl-pusat/wms
+http://localhost:8080/geoserver/sample_workspace/ows
+
+EXTERNAL BASEMAPS
+-----------------
+ArcGIS World Topo  : https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}
+Google Satellite   : https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}
+OpenStreetMap      : via OpenLayers OSM source
+
+================================================================================
+4. USER JOURNEY (LOGIN → LOGOUT)
+================================================================================
+
+STEP 1 — LOGIN PAGE
+  URL (hash)  : /#/  (root, LoginComponent)
+  Form fields : email, password (two-step UI: email first, then password)
+  Action      : POST /loginUser with { email, password }
+  On success  :
+    - Token stored in session state (NGXS Login state + browser storage)
+    - If user_details.SuAdmin === true → redirect to /#/main/admin-menu/administrator
+    - Else → redirect to /#/main/module (module picker)
+
+STEP 2 — FORGET PASSWORD (optional)
+  URL         : /#/main/forget-password
+  Action      : POST /forget_password
+
+STEP 3 — MODULE PICKER
+  URL         : /#/main/module (SystemModuleComponent)
+  Shows tiles based on user module flags (see Section 7)
+  User clicks a module tile → navigates to that module dashboard
+  Logs user activity via POST /user_activity
+
+STEP 4 — MODULE WORKFLOW (typical module)
+  Layout:
+    - SiteHeaderComponent (top bar: back, module, profile, admin, logout)
+    - ModulesMenuComponent (top tabs: Dashboard | GIS | Laporan)
+    - SideMenuComponent (left sub-navigation within selected tab)
+    - Router outlet (page content)
+
+STEP 5 — PROFILE
+  URL         : /#/main/profile
+  Functions   : view/update profile, change password
+  APIs        : GET /userDetails/{email}, POST /updateProfile, POST /changePassword
+
+STEP 6 — ADMIN (SuAdmin only)
+  URL base    : /#/main/admin-menu/
+  Pages       : administrator (dashboard/audit), access-control, pbt-setting
+
+STEP 7 — LOGOUT
+  Trigger     : header logout button, module picker logout, idle timeout (12 hours)
+  Action      : POST /logoutUser → clear session state → redirect to /#/
+
+================================================================================
+5. AUTHENTICATION & AUTHORIZATION
+================================================================================
+
+AUTH MECHANISM
+--------------
+- Login returns JWT/Bearer token in Login state
+- CustomHttpInterceptor adds: Authorization: Bearer {token} on ALL requests except /loginUser
+- LoginUserGuard protects /main/* routes — requires valid token
+- Guard quirk: bare /main and /main/dashboard are blocked even with token;
+  user must land on specific child route (/main/module, /main/dashboard/eis, etc.)
+
+LOGIN API
+---------
+POST /loginUser          Body: { email, password }
+POST /logoutUser         Body: { token, user_details }
+GET  /userDetails/{email}
+POST /updateProfile
+POST /changePassword
+POST /forget_password
+PUT  /updateUserAccess
+POST /listEmail          (check email exists)
+
+USER ROLES / FLAGS (from login or /list_user)
+---------------------------------------------
+SuAdmin      : boolean — full admin, sees all modules, goes to admin dashboard on login
+eis          : boolean/1/0 — EIS MDBG module access
+facility     : boolean — Smart Facility module
+license      : boolean — Smart License module
+marris       : boolean — eMARRIS module
+assessment   : boolean — Smart Assessment module
+drone        : boolean — Drone Data module
+
+Admin user management (Access Control page):
+POST /createDepartment
+GET  /list_department
+GET  /list_user
+GET  /mukim
+GET  /kwsan_operasi
+POST /createAuthority    (authority/staff user)
+POST /createUser         (admin user)
+POST /updateStaff
+POST /updateAdmin
+POST /deleteUser
+POST /user_activity
+
+================================================================================
+6. APPLICATION ROUTES (ALL PAGES)
+================================================================================
+
+Note: All routes use hash mode. Prefix every path below with /#/
+
+ROOT
+----
+/                           LoginComponent
+
+MAIN (protected by LoginUserGuard)
+----
+/main/module                Module picker (home hub after login)
+/main/forget-password       Forget password
+/main/profile               User profile
+
+ADMIN (/main/admin-menu/* — LoginUserGuard)
+----
+/main/admin-menu/administrator    Admin dashboard + audit trail
+/main/admin-menu/access-control   User & department management
+/main/admin-menu/pbt-setting      PBT (local authority) settings
+
+FACILITY MODULE (/main/dashboard/facility/*)
+----
+/main/dashboard/facility                          Dashboard (charts, summary)
+/main/dashboard/facility/location                   GIS — facility locations map
+/main/dashboard/facility/facility-report            Report listing & filters
+/main/dashboard/facility/facility-report/statistik  Report statistics
+/main/dashboard/facility/contractor                 Contractor list (legacy route)
+/main/dashboard/facility/contractor-pic             Contractor PIC
+/main/dashboard/facility/task-force                 Task force / enforcers
+/main/dashboard/facility/enforce-pic                Enforcer PIC
+/main/dashboard/facility/task_list                  Task assignment list
+/main/dashboard/facility/booking                    Facility booking
+/main/dashboard/facility/message                    Messages/notices
+/main/dashboard/facility/facility-service           Land use (guna tanah) service
+
+EIS MODULE (/main/dashboard/eis/*)
+----
+/main/dashboard/eis               Dashboard (EPBT revenue charts)
+/main/dashboard/eis/gis           GIS map (premises)
+/main/dashboard/eis/report        EIS report (filters, PDF/Excel export)
+
+LICENSE MODULE (/main/dashboard/license/*)
+----
+/main/dashboard/license                    Dashboard
+/main/dashboard/license/gis                GIS — licensed premises map
+/main/dashboard/license/gis/senarai        Premises list view
+/main/dashboard/license/report             License report
+/main/dashboard/license/report/statistic   License statistics
+
+ASSESSMENT MODULE (/main/dashboard/assessment/*)
+----
+/main/dashboard/assessment                    Dashboard (taksiran/sewaan)
+/main/dashboard/assessment/gis                GIS — assessment premises map
+/main/dashboard/assessment/report             Assessment report
+/main/dashboard/assessment/report/statistic   Assessment statistics
+
+MARRIS MODULE (/main/dashboard/marris/*)
+----
+/main/dashboard/marris              Dashboard (road stats)
+/main/dashboard/marris/gis          GIS — Marris roads map
+/main/dashboard/marris/bonggol      Speed bump (bonggol) management
+/main/dashboard/marris/papan_tanda  Signboard management
+/main/dashboard/marris/tiang-lampu  Street lamp management
+/main/dashboard/marris/report       Marris report
+/main/dashboard/marris/statistik    Marris statistics
+
+DRONE MODULE (/main/dashboard/drone/*)
+----
+/main/dashboard/drone                   Dashboard (file counts)
+/main/dashboard/drone/gis               GIS — drone imagery layers
+/main/dashboard/drone/report            Drone search report
+/main/dashboard/drone/report/statistics Drone statistics
+
+LEGACY — WASTE MODULE (/main/dashboard/waste/*)
+----
+/main/dashboard/waste                   Waste dashboard
+/main/dashboard/waste/contractor        Contractors
+/main/dashboard/waste/collection        Collection
+/main/dashboard/waste/tasks             Tasks
+/main/dashboard/waste/notication        Notifications (typo in route)
+/main/dashboard/waste/sensor            Sensors
+/main/dashboard/waste/complaint         Waste complaints
+
+LEGACY — COMPLAINT
+----
+/main/dashboard/complaint               Standalone complaint page
+
+================================================================================
+7. MODULE PICKER & ACCESS CONTROL
+================================================================================
+
+Page: /#/main/module
+
+Module tiles shown when user flag is true OR user is SuAdmin:
+
+| Tile Label       | User Flag  | Navigate To                    |
+|------------------|------------|--------------------------------|
+| EIS MDBG         | eis        | /main/dashboard/eis            |
+| SMART FACILITY   | facility   | /main/dashboard/facility       |
+| SMART LICENSE    | license    | /main/dashboard/license        |
+| eMARRIS          | marris     | /main/dashboard/marris         |
+| SMART ASSESSMENT | assessment | /main/dashboard/assessment     |
+| DRONE DATA       | drone      | /main/dashboard/drone          |
+
+Settings button:
+  SuAdmin  → /main/admin-menu/administrator
+  Others   → /main/profile
+
+If login response missing module flags, app fetches GET /list_user and merges flags.
+
+================================================================================
+8. MODULE-BY-MODULE FEATURE BREAKDOWN (SUMMARY)
+================================================================================
+
+NOTE: Section 8 is a high-level summary. For EXACT per-page APIs (GET/POST/PUT
+bodies), map layers, charts, and UI layout — use Section 16 (master inventory)
+and Section 17 (complete REST index). UI sizes/colors: UI_UX_REFERENCE file.
+
+================================================================================
+
+--------------------------------------------------------------------------------
+8.1 EIS — Executive Information System
+--------------------------------------------------------------------------------
+Purpose: Executive dashboard for municipal revenue collection overview
+         (lesen, taksiran, sewaan) integrated with EPBT payment data.
+
+Top tabs (ModulesMenu): Dashboard | Laporan (GIS tab commented out in UI)
+
+Pages & functions:
+  Dashboard (/eis)
+    - Revenue summary charts from EPBT
+    - Gunatanah (land use) layer data
+    - EPBT statistics: kutipan lesen, kutipan taksiran, kutipan sewaan, bangsa, kategori pelesen
+
+  GIS (/eis/gis)
+    - OpenLayers map with premise clusters
+    - Layer toggles from map-layer.ts
+
+  Laporan (/eis/report)
+    - Filter EIS records by date/category
+    - Generate PDF (POST /eis/pdfEIS)
+    - Export Excel (POST /eis/excelEIS)
+    - Report data (POST /eis/reportEISRecord)
+
+Key APIs:
+  GET  /eis/eisAmount
+  POST /eis/reportEISRecord
+  POST /eis/pdfEIS
+  POST /eis/excelEIS
+  GET  /gunaTanah
+  EPBT: get_jumlahEPBT_lesen_taksiran_sewa.php
+  EPBT: get_statistik_bangsa_epbt.php
+  EPBT: get_statistik_kategori_pelesenEPBT.php
+  EPBT: get_statistik_prestasi_kutipanLesen_epbt.php
+  EPBT: get_statistik_kutipanTaksiran_epbt.php
+  EPBT: get_statistik_kutipanSewaan_epbt.php
+
+--------------------------------------------------------------------------------
+8.2 SMART FACILITY
+--------------------------------------------------------------------------------
+Purpose: Manage public facilities — locations, parking, street lamps, enforcers,
+         tasks, contractors, and facility reports.
+
+Top tabs: Dashboard | GIS | Laporan
+
+Pages & functions:
+  Dashboard (/facility)
+    - Facility category counts and dashboard metrics
+    - Charts from GET /facility/facilityDashboard
+
+  GIS — Fasiliti (/facility/location)
+    - Map of facility points, parking zones, street lamps
+    - Add/edit locations, parking, street lamps
+    - WMS layers: parking, lampu_jalan, TanahLapang_MDBG
+
+  Laporan (/facility/facility-report)
+    - Filter facility data by type, mukim, taman, warta status
+    - PDF: POST /facility/pdfFacility
+    - Excel: POST /file-export
+    - Filter: POST /facility/facility_report
+
+  Statistik (/facility/facility-report/statistik)
+    - Statistical breakdown of facility reports
+
+  (Legacy/hidden routes still in router)
+    task-force, enforce-pic, task_list, booking, message, contractor, contractor-pic
+
+Key APIs:
+  GET  /facility/facilityDashboard
+  GET  /facility/getPIC
+  POST /facility/createPic
+  GET  /facility/getCategory
+  POST /facility/addEnforcer
+  GET  /facility/getEnforcer
+  POST /facility/addLocation
+  PUT  /facility/updateLocation
+  GET  /facility/getFacilityType
+  GET  /facility/getPub_location
+  POST /facility/assignTask
+  GET  /facility/getTask
+  GET  /facility/getStreetLamp
+  POST /facility/streetLight
+  PUT  /facility/updateStreetLight
+  GET  /facility/getParking
+  GET  /facility/dataParking
+  GET  /facility/lampu_jalan
+  POST /facility/addParking
+  PUT  /facility/updateParking
+  GET  /facility/countCategory
+  POST /facility/facility_report
+  POST /facility/pdfFacility
+  POST /file-export
+  POST /facility/status_warta
+  POST /facility/kategori_sewaan
+  POST /facility/jenis_harta
+  POST /facility/jenis_lampu
+  POST /facility/kandungan_pt
+  GET  /list_taman
+  GET  /list_harta
+  GET  /get_mukim_list_harta
+  GET  /get_mukim_list_sewaan
+
+--------------------------------------------------------------------------------
+8.3 SMART LICENSE (Pelesenan)
+--------------------------------------------------------------------------------
+Purpose: Business licensing — dashboard, GIS map of licensed premises, reports.
+
+Top tabs: Dashboard | GIS | Laporan
+
+Pages & functions:
+  Dashboard (/license)
+    - License summary charts
+    - EPBT payment status integration
+
+  GIS — Premis (/license/gis)
+    - Map of licensed premises (pelesenan layer)
+    - Click feature → EPBT popup (get_pelesenan_epbt.php?noakaun=)
+    - Cluster points from WFS pelesenan
+
+  Senarai (/license/gis/senarai) — list view (optional)
+
+  Laporan (/license/report)
+    - Filter by kategori premis, mukim, taman
+    - PDF: POST /license/pdfLicense
+    - Excel: POST /license/excelLicense
+
+  Statistik (/license/report/statistic)
+    - Category-based license statistics
+
+Key APIs:
+  GET  /license/pelesenan_data
+  POST /license/pelesenan_lokasi
+  GET  /license/kategori_premis
+  GET  /license/report_kategori_premis
+  GET  /license/list_taman_rmhKedai
+  GET  /license/list_mukim_kilang
+  POST /license/license_report
+  POST /license/more_filter_laporan_lesen
+  POST /license/pdfLicense
+  POST /license/excelLicense
+  EPBT: get_status_bayaran.php
+  EPBT: get_status_bayaran_gis.php?no_akaun=
+  EPBT: get_status_bayaran_gis_pelesenan.php
+  EPBT: get_status_bayaran_gis_pelesenan.json
+  EPBT: get_status_lesen_gis.php
+  EPBT: get_status_lesen_gis.json
+  EPBT: epbtKategoriPremisPelesenan_print.php
+  EPBT: epbtKategoriPremisPelesenan.php
+  EPBT: epbtKategoriStatusLesenPelesenan.json
+  EPBT: epbtKategoriStatusLesenPelesenan.php
+
+--------------------------------------------------------------------------------
+8.4 SMART ASSESSMENT (Taksiran / Sewaan / CBK)
+--------------------------------------------------------------------------------
+Purpose: Property assessment (cukai taksiran), rental (sewaan), and CBK data.
+
+Top tabs: Dashboard | GIS | Laporan
+
+Pages & functions:
+  Dashboard (/assessment)
+    - Assessment summary charts
+    - EPBT payment status for taksiran and sewaan
+
+  GIS — Premis (/assessment/gis)
+    - Map layers: Penilaian, sewaan, harta, CBK
+    - Click → EPBT popup (get_penilaian_epbt.php, get_sewaan_epbt.php)
+
+  Laporan (/assessment/report)
+    - Filter assessment reports
+    - PDF: POST /assessment/pdfAssessment
+    - Excel: POST /assessment/excelAssessment
+
+  Statistik (/assessment/report/statistic)
+    - Statistical charts by kategori premis
+
+Key APIs:
+  GET  /list_taman_assessment
+  GET  /assessment/filtered_tamanPenilaian
+  GET  /assessment/penilaian_data
+  GET  /assessment/sewaan_data
+  GET  /assessment/cbk_data
+  GET  /assessment/kategori_cbk_data
+  GET  /assessment/penilaian_lokasi
+  GET  /assessment/kategori_premis
+  GET  /assessment/kategori_cbk
+  POST /assessment/more_filter_report
+  POST /assessment/assessment_report
+  POST /assessment/pdfAssessment
+  POST /assessment/excelAssessment
+  EPBT: get_status_bayaran_taksiran.php
+  EPBT: get_status_bayaran_sewaan.php
+  EPBT: get_status_bayaran_taksiran_gis.php
+  EPBT: get_status_bayaran_taksiran_gis.json
+  EPBT: get_status_bayaran_sewaan_gis.php
+  EPBT: get_status_bayaran_sewaan_gis.json
+  EPBT: epbtKategoriPremisTaksiran_print.php
+  EPBT: epbtKategoriPremisTaksiran.php
+  EPBT: epbtKategoriPremisSewaan_print.php
+  EPBT: epbtKategoriPremisSewaan.php
+
+--------------------------------------------------------------------------------
+8.5 eMARRIS (Road Maintenance)
+--------------------------------------------------------------------------------
+Purpose: Marris road network management — roads, speed bumps, signboards, street lamps.
+
+Top tabs: Dashboard | GIS | Laporan
+
+Pages & functions:
+  Dashboard (/marris)
+    - Road length counts, category stats
+    - GET /marris_dashboard, /getCount, /jln_marris, /ttl_tmn
+
+  GIS — Jalan Marris (/marris/gis)
+    - WMS: Jln_marris_JRB, Jln_marris_PLB
+    - Road network visualization
+
+  Bonggol (/marris/bonggol)
+    - CRUD speed bumps
+    - GET /list_bonggol, POST /add_bonggol, PUT /update_bonggol
+
+  Papan Tanda (/marris/papan_tanda)
+    - CRUD road signboards
+    - GET /list_papan_tanda, POST /add_papan_tanda, PUT /update_papan_tanda
+
+  Tiang Lampu (/marris/tiang-lampu)
+    - Street lamp management on Marris roads
+    - GET /marris/getStreetLamp
+
+  Laporan (/marris/report)
+    - POST /report_marris
+    - PDF: POST /marris/pdfMarris
+    - Excel: POST /marris/ExcelMarris
+
+  Statistik (/marris/statistik)
+    - Signboard grouping: GET /marris/list_papan_tanda_groupbytypes
+    - Categories: GET /marris/marris_category
+
+Key APIs:
+  GET  /list_bonggol
+  GET  /marris/jenis_bonggol
+  GET  /list_bonggol_types
+  POST /add_bonggol
+  PUT  /update_bonggol
+  GET  /list_papan_tanda
+  POST /add_papan_tanda
+  PUT  /update_papan_tanda
+  GET  /getCount
+  GET  /jln_marris
+  GET  /ttl_tmn
+  POST /report_marris
+  GET  /marris_dashboard
+  GET  /marris/list_papan_tanda_groupbytypes
+  GET  /marris/marris_category
+  GET  /marris/getStreetLamp
+  POST /marris/pdfMarris
+  POST /marris/ExcelMarris
+  GET  /marris/getMarrisData
+
+  GeoServer WMS signboard layers: Pt_Arah, Pt_Nm_Jln, Pt_Nm_Tmn, Pt_Amaran
+  GeoServer WMS road points: Pt_Mula_JRB, Pt_Mula_PLB, Pt_Akhir_JRB, Pt_Akhir_PLB
+
+--------------------------------------------------------------------------------
+8.6 DRONE DATA
+--------------------------------------------------------------------------------
+Purpose: Upload and manage drone aerial imagery (GeoTIFF), display on map, search reports.
+
+Top tabs: Dashboard | GIS (Laporan tab commented out in UI but routes exist)
+
+Pages & functions:
+  Dashboard (/drone)
+    - File upload counts: GET /getCountFile
+    - Drone layer list: GET /getLayer
+
+  GIS (/drone/gis)
+    - Display uploaded drone GeoTIFF layers on map
+    - Chunk upload: POST /chunkUpload
+    - Full upload: POST /uploadFile, POST /droneFile
+    - WMS drone merge layers: Belanja_merge, Sungai Terap_merge, etc.
+
+  Laporan (/drone/report)
+    - Search drone records: POST /searchDrone
+    - PDF: POST /pdf (type: drone)
+
+  Statistik (/drone/report/statistics)
+    - Drone file statistics
+
+Key APIs:
+  GET   /getLayer
+  GET   /getDroneFile
+  GET   /getCountFile
+  POST  /uploadFile
+  POST  /droneFile
+  POST  /chunkUpload
+  PATCH /updateDrone
+  POST  /searchDrone
+  POST  /pdf (body includes type: "drone")
+
+--------------------------------------------------------------------------------
+8.7 ADMIN
+--------------------------------------------------------------------------------
+Purpose: System administration for SuAdmin users.
+
+Pages:
+  Administrator (/admin-menu/administrator)
+    - Audit trail listing: GET /audit_trail
+    - System overview dashboard
+
+  Access Control (/admin-menu/access-control)
+    - Create/edit/delete users (staff & admin)
+    - Department management
+    - Module access flags per user (eis, facility, license, etc.)
+    - Mukim and kawasan operasi assignment
+
+  PBT Setting (/admin-menu/pbt-setting)
+    - Local authority (PBT) configuration
+
+Key APIs: (see Section 5 — User Access endpoints)
+
+--------------------------------------------------------------------------------
+8.8 LEGACY — WASTE & COMPLAINT
+--------------------------------------------------------------------------------
+Waste module routes exist but are NOT shown on module picker in current build.
+Uses: contractor list, sensor data, collection, tasks, notifications.
+
+APIs:
+  GET /contractList
+  GET /contractor_PIC
+  GET /contractor_category
+  GET /sensor_list
+  GET /msg_list
+
+Complaint: standalone page at /main/dashboard/complaint
+
+================================================================================
+9. SHARED UI COMPONENTS
+================================================================================
+
+Component                    | Purpose
+-----------------------------|--------------------------------------------------
+SiteHeaderComponent          | Top nav: back, module picker, profile, admin, logout
+ModulesMenuComponent         | Top tab bar per module (Dashboard/GIS/Laporan)
+SideMenuComponent            | Left sidebar sub-links per tab
+AdminSideMenuComponent       | Admin area router shell
+MapLayerMenuComponent        | Toggle map layers on/off
+SearchDataComponent          | Map search (POST /searchGunaTnh, /searchPoint)
+SummaryComponent             | Dashboard summary cards
+MarrisInfoWindowsComponent   | Map popup for Marris features
+SplashScreenComponent        | Loading splash
+AlertMsgComponent            | Global alerts
+LogoutComponent              | Logout confirmation dialog
+ReportGenerateComponent      | PDF report generation dialog
+CreateUserComponent            | Admin: create user form
+UserDetailsComponent         | Admin: user detail view
+UpdatePasswordComponent      | Change password form
+DeleteConfirmationComponent  | Delete confirm dialog
+ContractorComponentDialog    | Contractor CRUD dialog
+AddSignalComponent           | Add map signal/marker
+TableResultDirective         | Table pagination helper
+
+Map engine:
+  MapLayer class (map-layer.ts) — central OpenLayers layer definitions
+  MapTools class (map-tools.ts) — map tools, basemaps, draw tools
+  basemap-info-window.ts — EPBT popup on map feature click
+
+================================================================================
+10. REST API ENDPOINTS (MAIN BACKEND) — SUMMARY
+================================================================================
+
+NOTE: Full endpoint list with request bodies is in Section 17.
+      Per-page API usage is in Section 16.
+      GeoServer/EPBT separated in Section 18.
+
+Base: {API_BASE} = http://175.139.242.50/web-serviceMDBG/public/api
+
+All requests (except /loginUser) require: Authorization: Bearer {token}
+
+--- AUTH & USER ---
+POST   /loginUser
+POST   /logoutUser
+GET    /userDetails/{email}
+POST   /updateProfile
+POST   /changePassword
+POST   /forget_password
+PUT    /updateUserAccess
+POST   /listEmail
+GET    /info
+
+--- ADMIN & ACCESS ---
+GET    /audit_trail
+POST   /createDepartment
+GET    /list_department
+GET    /list_user
+GET    /mukim
+GET    /kwsan_operasi
+POST   /createAuthority
+POST   /createUser
+POST   /updateStaff
+POST   /updateAdmin
+POST   /deleteUser
+POST   /user_activity
+
+--- SHARED / SEARCH ---
+GET    /gunaTanah
+POST   /searchGunaTnh
+POST   /searchPoint
+POST   /deleteRecord
+GET    /list_taman
+GET    /list_harta
+GET    /get_mukim_list_harta
+GET    /get_mukim_list_sewaan
+POST   /pdf                    (generic PDF — used by drone)
+POST   /file-export            (Excel blob export)
+
+--- CONTRACTOR / SENSOR / MESSAGE (legacy waste) ---
+GET    /contractList
+GET    /contractor_PIC
+GET    /contractor_category
+GET    /sensor_list
+GET    /msg_list
+
+--- DRONE UPLOAD ---
+GET    /getLayer
+GET    /getDroneFile
+GET    /getCountFile
+POST   /uploadFile
+POST   /droneFile
+POST   /chunkUpload
+PATCH  /updateDrone
+POST   /searchDrone
+
+--- FACILITY (/facility/*) ---
+GET    /facility/facilityDashboard
+GET    /facility/getPIC
+POST   /facility/createPic
+GET    /facility/getCategory
+POST   /facility/addEnforcer
+GET    /facility/getEnforcer
+POST   /facility/addLocation
+PUT    /facility/updateLocation
+GET    /facility/getFacilityType
+GET    /facility/getPub_location
+POST   /facility/assignTask
+GET    /facility/getTask
+GET    /facility/getStreetLamp
+POST   /facility/streetLight
+PUT    /facility/updateStreetLight
+GET    /facility/getParking
+GET    /facility/dataParking
+GET    /facility/lampu_jalan
+POST   /facility/addParking
+PUT    /facility/updateParking
+GET    /facility/countCategory
+POST   /facility/facility_report
+POST   /facility/pdfFacility
+POST   /facility/status_warta
+POST   /facility/kategori_sewaan
+POST   /facility/jenis_harta
+POST   /facility/jenis_lampu
+POST   /facility/kandungan_pt
+
+--- MARRIS ---
+GET    /list_bonggol
+GET    /marris/jenis_bonggol
+GET    /list_bonggol_types
+POST   /add_bonggol
+PUT    /update_bonggol
+GET    /list_papan_tanda
+POST   /add_papan_tanda
+PUT    /update_papan_tanda
+GET    /getCount
+GET    /jln_marris
+GET    /ttl_tmn
+POST   /report_marris
+GET    /marris_dashboard
+GET    /marris/list_papan_tanda_groupbytypes
+GET    /marris/marris_category
+GET    /marris/getStreetLamp
+POST   /marris/pdfMarris
+POST   /marris/ExcelMarris
+GET    /marris/getMarrisData
+
+--- ASSESSMENT (/assessment/*) ---
+GET    /list_taman_assessment
+GET    /assessment/filtered_tamanPenilaian
+GET    /assessment/penilaian_data
+GET    /assessment/sewaan_data
+GET    /assessment/cbk_data
+GET    /assessment/kategori_cbk_data
+GET    /assessment/penilaian_lokasi
+GET    /assessment/kategori_premis
+GET    /assessment/kategori_cbk
+POST   /assessment/more_filter_report
+POST   /assessment/assessment_report
+POST   /assessment/pdfAssessment
+POST   /assessment/excelAssessment
+
+--- LICENSE (/license/*) ---
+GET    /license/pelesenan_data
+POST   /license/pelesenan_lokasi
+GET    /license/kategori_premis
+GET    /license/report_kategori_premis
+GET    /license/list_taman_rmhKedai
+GET    /license/list_mukim_kilang
+POST   /license/license_report
+POST   /license/more_filter_laporan_lesen
+POST   /license/pdfLicense
+POST   /license/excelLicense
+
+--- EIS (/eis/*) ---
+GET    /eis/eisAmount
+POST   /eis/reportEISRecord
+POST   /eis/pdfEIS
+POST   /eis/excelEIS
+
+================================================================================
+11. EPBT PHP ENDPOINTS (SECONDARY BACKEND)
+================================================================================
+
+Base: {EPBT_BASE} = http://175.139.242.50/epbtMDBG
+
+These are standalone PHP scripts (not REST JSON API). Called via GET/XHR.
+Used for payment status, GIS overlays, and EPBT statistics on dashboards/maps.
+
+--- MAP POPUPS (feature click on GIS map) ---
+GET  /get_pelesenan_epbt.php?noakaun={account}     → License map popup
+GET  /get_penilaian_epbt.php?noakaun={account}     → Assessment taksiran popup
+GET  /get_sewaan_epbt.php?noakaun={account}        → Assessment sewaan popup
+
+--- EIS STATISTICS ---
+GET  /get_jumlahEPBT_lesen_taksiran_sewa.php
+GET  /get_statistik_bangsa_epbt.php
+GET  /get_statistik_kategori_pelesenEPBT.php
+GET  /get_statistik_prestasi_kutipanLesen_epbt.php
+GET  /get_statistik_kutipanTaksiran_epbt.php
+GET  /get_statistik_kutipanSewaan_epbt.php
+
+--- LICENSE PAYMENT STATUS ---
+GET  /get_status_bayaran.php
+GET  /get_status_bayaran_gis.php?no_akaun={account}
+GET  /get_status_bayaran_gis_pelesenan.php
+GET  /get_status_bayaran_gis_pelesenan.json
+GET  /get_status_lesen_gis.php
+GET  /get_status_lesen_gis.json
+GET  /epbtKategoriPremisPelesenan_print.php
+GET  /epbtKategoriPremisPelesenan.php
+GET  /epbtKategoriStatusLesenPelesenan.json
+GET  /epbtKategoriStatusLesenPelesenan.php
+
+--- ASSESSMENT PAYMENT STATUS ---
+GET  /get_status_bayaran_taksiran.php
+GET  /get_status_bayaran_sewaan.php
+GET  /get_status_bayaran_taksiran_gis.php
+GET  /get_status_bayaran_taksiran_gis.php?no_akaun={account}
+GET  /get_status_bayaran_taksiran_gis.json
+GET  /get_status_bayaran_sewaan_gis.php
+GET  /get_status_bayaran_sewaan_gis.json
+GET  /epbtKategoriPremisTaksiran_print.php
+GET  /epbtKategoriPremisTaksiran.php
+GET  /epbtKategoriPremisSewaan_print.php
+GET  /epbtKategoriPremisSewaan.php
+
+================================================================================
+12. GEOSERVER / SPATIAL SERVICES
+================================================================================
+
+Production GeoServer
+--------------------
+Host     : http://175.139.242.50:8090
+Workspace: MDBG
+
+WMS endpoint:
+  GET http://175.139.242.50:8090/geoserver/MDBG/wms
+  Params: SERVICE=WMS&VERSION=1.1.0&REQUEST=GetMap&LAYERS=MDBG:{layer}&...
+
+WFS endpoint (GeoJSON):
+  GET http://175.139.242.50:8090/geoserver/MDBG/ows
+  Params: service=WFS&version=1.0.0&request=GetFeature&typeName=MDBG:{layer}&outputFormat=application/json
+
+Generic WMS (alternate):
+  GET http://175.139.242.50:8090/geoserver/wms
+
+WFS used for vector clustering and feature interaction (click/hover).
+WMS used for tile rendering of polygon/line/point layers.
+
+See also: public/map-layers.txt for full WMS layer list with styles.
+
+================================================================================
+13. MAP LAYERS (WMS / WFS)
+================================================================================
+
+WMS LAYERS (workspace MDBG) — from map-layer.ts and public/map-layers.txt
+---------------------------------------------------------------------------
+
+Administrative boundaries:
+  MDBG:Daerah_Perak          (style: MDBG:Sempadan_negeri)
+  MDBG:Daerah_MDBG
+  MDBG:Mukim_MDBG
+  MDBG:Taman_MDBG
+  MDBG:kaw_oper_shp          (kawasan operasi)
+
+Land use / zoning:
+  MDBG:gunatanah_zoning_shp
+  MDBG:Gunatanah_Semasa      (styles: gunatanah_semasa, MDBG:GTN_SMS)
+  MDBG:LOT_NDCDB_MDBG
+  MDBG:Padang
+
+Infrastructure:
+  MDBG:Jalan_MDBG
+  MDBG:Sungai_MDBG           (style: MDBG_Sungai)
+  MDBG:lampu_jalan           (styles: MDBG_lampuJln — konkrit, lysaght, galvani, dekoratif)
+  MDBG:parking               (style: MDBG_parkingIcon)
+
+Revenue / premises (Assessment & License GIS):
+  MDBG:Penilaian             (style: Penilaian_Icon)       — property tax
+  MDBG:pelesenan             (style: Pelesenan_Icon)     — licensing
+  MDBG:sewaan                (style: Sewaan_Icon)        — rental
+  MDBG:harta                 (style: Harta_Icon)         — property assets
+  MDBG:CBK                   (style: CBK_Icon)
+
+Facility:
+  MDBG:TanahLapang_MDBG      — open land / tanah lapang (subcategories by warta status)
+
+Marris roads & assets:
+  MDBG:Jln_marris_JRB        — Jalan Marris JRB (visible by default)
+  MDBG:Jln_marris_PLB        — Jalan Marris PLB (visible by default)
+  MDBG:bonggol               (style: bonggol)
+  MDBG:Pt_Arah               (style: papan_tanda_arah)    — direction sign
+  MDBG:Pt_Nm_Jln             (style: papan_tanda_jalan)   — road name sign
+  MDBG:Pt_Nm_Tmn             (style: papan_tanda_taman)   — taman sign
+  MDBG:Pt_Amaran             (style: papan_tanda_amaran)  — warning sign
+  MDBG:Pt_Mula_JRB           (style: point_mula_jrb_plb)
+  MDBG:Pt_Mula_PLB
+  MDBG:Pt_Akhir_JRB          (style: point_akhir_jrb_plb)
+  MDBG:Pt_Akhir_PLB
+
+Drone imagery overlays:
+  MDBG:Belanja_merge
+  MDBG:Sungai Terap_merge
+  MDBG:Sungai Raia_merge
+  MDBG:Tg.Tualang_merge
+  MDBG:Ulu_Kinta_merge
+
+WFS FEATURE TYPES (for vector/cluster interaction)
+---------------------------------------------------
+MDBG:parking
+MDBG:Daerah_Perak
+MDBG:Mukim_MDBG
+MDBG:Jalan_MDBG
+MDBG:lampu_jalan
+MDBG:TanahLapang_MDBG
+MDBG:pelesenan
+MDBG:Penilaian
+MDBG:sewaan
+MDBG:harta
+MDBG:facility_point_cluster
+MDBG:assessment_point_cluster
+MDBG:eis_point_cluster
+MDBG:marris_point_cluster
+MDBG:bonggol
+MDBG:Pt_Amaran
+MDBG:PT_Arah
+MDBG:PT_Nm_Jln
+MDBG:Pt_Nm_Tmn
+MDBG:Pt_Mula_JRB
+MDBG:Pt_Akhir_JRB
+MDBG:Pt_Mula_PLB
+MDBG:Pt_Akhir_PLB
+
+STATIC MAP ICONS
+----------------
+Base: http://175.139.242.50/mdbg_icon/
+Used for clustered point markers on GIS maps.
+
+================================================================================
+14. STATE / SESSION DATA MODEL (NGXS → Laravel equivalent)
+================================================================================
+
+Angular uses NGXS with browser storage persistence. In Laravel, map to:
+
+NGXS State          | Laravel Equivalent
+--------------------|--------------------------------------------------
+Login               | Auth::user() + session token (Sanctum)
+users               | User, Department, Mukim models + cache
+Admin               | AuditTrail model
+Contractor          | Contractor, ContractorPic models
+sensor              | Sensor model (legacy waste)
+Message             | Message model (legacy)
+Geoserver (drone)   | DroneLayer, DroneFile models
+Modules.facility    | Facility*, Parking, StreetLamp, Task, Enforcer models
+Modules.license     | License, Pelesenan, KategoriPremis models
+Modules.marris      | Bonggol, PapanTanda, MarrisLampu, MarrisRoad models
+Modules.assessment  | Penilaian, Sewaan, CBK, TamanAssessment models
+Modules.eis         | EisDashboard, EisReport models
+Modules.drone       | DroneFile, DroneReport models
+Modules.shared      | Shared lookup tables (list_taman, etc.)
+
+User model fields needed (minimum):
+  id, email, password, name, SuAdmin (bool),
+  eis, facility, license, marris, assessment, drone (module flags),
+  department_id, mukim assignments, token
+
+================================================================================
+15. REPORTS & EXPORT FORMATS
+================================================================================
+
+Module      | PDF Endpoint              | Excel Endpoint
+------------|---------------------------|-----------------------------
+EIS         | POST /eis/pdfEIS          | POST /eis/excelEIS
+Facility    | POST /facility/pdfFacility| POST /file-export
+Assessment  | POST /assessment/pdfAssessment | POST /assessment/excelAssessment
+License     | POST /license/pdfLicense  | POST /license/excelLicense
+Marris      | POST /marris/pdfMarris    | POST /marris/ExcelMarris
+Drone       | POST /pdf (type: drone)   | —
+Generic     | POST /pdf                 | POST /file-export
+
+Excel endpoints return blob (binary) — trigger browser download.
+PDF endpoints return generated PDF file.
+
+================================================================================
+16. MODULE → PAGE → API, MAP LAYERS & UI INVENTORY (MASTER)
+================================================================================
+
+Purpose: Rebuild frontend page-by-page with identical data sources.
+Three API families — keep separate in Laravel:
+  A) DATA API  — {API_BASE}/...           (REST, Bearer token)
+  B) MAP API   — GeoServer WMS/WFS        (spatial tiles & GetFeatureInfo)
+  C) EPBT API  — {EPBT_BASE}/...          (payment/lesen PHP scripts)
+
+{API_BASE}  = http://175.139.242.50/web-serviceMDBG/public/api
+{GEOSERVER} = http://175.139.242.50:8090/geoserver/MDBG/wms
+{EPBT_BASE} = http://175.139.242.50/epbtMDBG
+
+Legend per page block:
+  UI         = what the page displays (map, charts, tables, forms)
+  ON LOAD    = APIs called in ngOnInit / page entry
+  USER ACTION= APIs on button click, filter change, map click
+  MAP LAYERS = GeoServer WMS layers toggled on this page
+  EPBT       = EPBT scripts used on this page only
+
+--------------------------------------------------------------------------------
+16.0 AUTH, PROFILE & MODULE PICKER
+--------------------------------------------------------------------------------
+
+PAGE: LOGIN  Route: /#/
+UI: Email + password form, module preview icons, no map/charts
+ON LOAD:
+  (optional dev) GET /info — health check (login.component exampleApi)
+USER ACTION:
+  POST /loginUser
+    Body: { email, password }
+    Response: token, user_details { SuAdmin, eis, facility, license, marris,
+               assessment, drone, first_name, ... }
+  Redirect: SuAdmin → /admin-menu/administrator | else → /module
+
+PAGE: FORGET PASSWORD  Route: /main/forget-password
+UI: Email form
+USER ACTION:
+  POST /forget_password
+    Body: { email } (from forget-password component)
+
+PAGE: MODULE PICKER  Route: /main/module
+UI: 6 module tiles (150px icons), settings button, welcome text
+ON LOAD:
+  If module flags missing from login response:
+    GET /list_user — merge current user's module flags
+USER ACTION:
+  Navigate to module dashboard (client-side only)
+  Settings: SuAdmin → /admin-menu/administrator | else → /profile
+  Logout: POST /logoutUser
+    Body: { token, userDetails }
+    Headers: Authorization: Bearer {token}
+
+PAGE: PROFILE  Route: /main/profile
+UI: User profile form, change password section
+ON LOAD:
+  GET /userDetails/{email}
+USER ACTION:
+  POST /updateProfile — body: profile fields from form
+  POST /changePassword — body: { email, old_password, new_password, ... }
+
+--------------------------------------------------------------------------------
+16.1 ADMIN & ACCESS CONTROL
+--------------------------------------------------------------------------------
+
+PAGE: ADMINISTRATOR  Route: /main/admin-menu/administrator
+UI: ngx-charts number card (user count), Chart.js userBar (activity), audit table,
+    drone file approval table (from getDroneFile)
+ON LOAD:
+  GET /audit_trail
+  GET /list_user
+  GET /getDroneFile
+USER ACTION:
+  PATCH /updateDrone — body: drone file record { id, status, ... } (approve/reject)
+  Chart userBar built from /list_user activity breakdown
+
+PAGE: ACCESS CONTROL  Route: /main/admin-menu/access-control
+UI: User list table, create/edit user dialogs (CreateUserComponent)
+ON LOAD:
+  GET /list_user
+  GET /list_department
+  GET /mukim
+  GET /kwsan_operasi
+USER ACTION:
+  POST /createAuthority — when accessLevel = authority | admin_department
+    Body: { username, password, first_name, last_name, email, department_id,
+            license, facility, marris, drone, assessment, eis, category }
+  POST /createUser — when accessLevel = other admin types
+    Body: { username, password, first_name, last_name, email, department_id, category }
+  POST /updateStaff — same shape as createAuthority + id
+  POST /updateAdmin — same shape as createUser
+  POST /deleteUser — body: { email } or payload from form
+  PUT /updateUserAccess — module flag updates from profile/admin
+  POST /user_activity — log user actions
+  POST /listEmail — check email exists { email }
+
+PAGE: PBT SETTING  Route: /main/admin-menu/pbt-setting
+UI: Drone upload status table, filter by status
+ON LOAD:
+  GET /getDroneFile
+USER ACTION:
+  PATCH /updateDrone — change file status (pending/approved)
+
+--------------------------------------------------------------------------------
+16.2 EIS MODULE
+--------------------------------------------------------------------------------
+
+PAGE: EIS DASHBOARD  Route: /main/dashboard/eis
+UI LAYOUT:
+  Row 1: Map col-md-8 (37rem) "TABURAN EIS" | Summary col-md-4 (app-summary)
+  Row 2+: Chart grid col-lg-3/4/6/12 — 20+ Chart.js charts (see list below)
+  Map legend overlay (scroll max 500px), mouse position, basemap tools
+
+CHARTS ON PAGE (canvas id → title → data API):
+  statusBayaranPelesenanChart    | Doughnut | Bayaran Lesen by status
+                                   | EPBT GET /get_status_bayaran.php
+  taksiranStatusBayaran          | Doughnut | Bayaran Taksiran by status
+                                   | EPBT GET /get_status_bayaran_taksiran.php
+  ReportStatusBayaranSewaanChart | Bar      | Bayaran Sewaan by status
+                                   | EPBT GET /get_status_bayaran_sewaan.php
+  JumlahPremisPerlesenanMengikutKategoriChart | Bar | GET /license/pelesenan_data
+  KategoriPremisChart            | Bar      | GET /assessment/penilaian_data
+  KategoriCBKChart               | Bar      | GET /assessment/kategori_cbk
+  JumlahPremisSewaanMengikutKategoriChart | Bar | GET /assessment/sewaan_data
+  LokasiPremisChart              | Bar mukim| GET /license/pelesenan_data
+  LokasiPremisTaksiranChart      | Bar mukim| GET /assessment/penilaian_lokasi
+  ppnTandaEIS                    | Pie      | GET /marris_dashboard
+  lampuChartFacilityEIS          | Pie      | GET /facility/facilityDashboard
+  parkingChartEIS                | Doughnut | GET /facility/facilityDashboard
+  dataPointEIS                   | Pie      | GET /marris_dashboard (jalan marris)
+  tnhLpngEIS                     | Pie      | GET /facility/facilityDashboard
+  tnhAlihEIS                     | Bar      | GET /facility/facilityDashboard (harta)
+  gunatanah_zoning               | Bar      | GET /gunaTanah (type zoning)
+  gunatanah_semasa               | Bar      | GET /gunaTanah (type semasa)
+  JumlahPremisSewaanMengikutMukimChart | Bar | EPBT kategori sewaan print
+
+ON LOAD (NGXS dispatch):
+  GET /marris_dashboard        (Marris_Dashboard)
+  GET /eis/eisAmount           (EIS_DASHBOARD)
+  GET /list_taman              (Taman_list)
+  GET /facility/facilityDashboard (Facility_Dashboard)
+  GET /mukim                   (Mukim)
+  GET /kwsan_operasi           (Kawasan_Operasi)
+  GET /getLayer                (GeoserverLayerList — on chart init)
+
+MAP LAYERS (dashboard map #dashboard-map-facility):
+  WMS overlays: pelesenan, Penilaian, sewaan, harta, CBK, parking, lampu_jalan,
+  bonggol, papan tanda, tanah lapang, jalan marris (cluster vectors from WFS)
+  Basemap: OSM / ESRI Topo / Satellite (client-side, no API)
+  Default center: 101.14000, 4.51000 zoom 10.5
+
+PAGE: EIS GIS  Route: /main/dashboard/eis/gis
+UI: Full map 600px, layer panel (all layers), search, map tools, Type B popup
+ON LOAD: MapLayer init (all WMS layers, default hidden except mukim/kawasan/drone)
+USER ACTION:
+  WMS GetFeatureInfo on click (GeoServer — no REST)
+  POST /searchGunaTnh — search panel { type: semasa|zoning, kod: ... }
+  POST /searchPoint — search by premise type (see 16.10)
+MAP LAYERS: Full superset — all MDBG:* layers (section 18)
+
+PAGE: EIS LAPORAN  Route: /main/dashboard/eis/report
+UI: Filter dropdown + conditional filters + table + PDF/Excel icons
+Report types: harta, sewaan, padang, tanah_lapang, lampu_jalan, parking,
+  pptnda_*, bonggol, jalan_marris, tmn, gunatnh, taksiran, cbk, perniagaan
+ON LOAD:
+  GET /list_taman, /get_mukim_list_harta, /get_mukim_list_sewaan
+  GET /license/kategori_premis, /assessment/kategori_cbk, /list_taman_assessment
+USER ACTION:
+  POST /facility/facility_report — facility types
+    Body: { type, tmn } | { type, mukim, jenisHarta } | { type, mukim, kategoriSewa }
+          | { type, mukim, status }
+  POST /report_marris — marris types
+    Body: { type, tmn }
+  POST /assessment/assessment_report — taksiran/cbk
+  POST /license/license_report — perniagaan
+    Body: { type, reportType, mukim, lokasiKilang } | { type, reportType, location, subkategori }
+  POST /eis/reportEISRecord — guna tanah
+    Body: { gunaTanahType, type, zoningType }
+  Filter POSTs: /facility/status_warta, /facility/kategori_sewaan, /facility/jenis_harta,
+    /facility/jenis_lampu, /facility/kandungan_pt, /license/more_filter_laporan_lesen,
+    /assessment/more_filter_report
+  Export: POST /eis/pdfEIS | /facility/pdfFacility | /assessment/pdfAssessment |
+          /license/pdfLicense | /marris/pdfMarris | /file-export | /eis/excelEIS
+
+PAGE: EIS-EPBT (sub-component, embedded in EIS dashboard area if routed)
+UI: EPBT-only statistik charts (no map)
+ON LOAD (direct EisService calls):
+  EPBT GET /get_jumlahEPBT_lesen_taksiran_sewa.php
+  EPBT GET /get_statistik_bangsa_epbt.php
+  EPBT GET /get_statistik_kategori_pelesenEPBT.php
+  EPBT GET /get_statistik_prestasi_kutipanLesen_epbt.php
+  EPBT GET /get_statistik_kutipanTaksiran_epbt.php
+  EPBT GET /get_statistik_kutipanSewaan_epbt.php
+
+--------------------------------------------------------------------------------
+16.3 SMART FACILITY MODULE
+--------------------------------------------------------------------------------
+
+PAGE: FACILITY DASHBOARD  Route: /main/dashboard/facility
+UI LAYOUT:
+  Row 1: Map col-lg-6 (37rem) | Summary col-lg-4 | KPI cards col-lg-2 (5 cards:
+         padang, tanah lapang, lampu, parking, papan tanda)
+  Row 2: 3 pie/doughnut charts col-lg-4 each
+  Row 3: tanah lapang pie col-lg-7 + tanah alih bar col-lg-5
+
+CHARTS:
+  myChartLampu    | Pie      | GET /facility/facilityDashboard
+  parkingChart    | Doughnut | GET /facility/facilityDashboard
+  ppnTandaChart   | Pie      | GET /marris_dashboard
+  tnhLpngChart    | Pie      | GET /facility/facilityDashboard
+  tnhAlihChart    | Bar      | GET /facility/facilityDashboard
+
+ON LOAD:
+  GET /list_taman, /marris_dashboard, /facility/facilityDashboard
+  GET /mukim, /kwsan_operasi
+  GET /marris/getMarrisData (bonggol, papan tanda, lampu for clusters)
+  GET /marris/getStreetLamp, /list_papan_tanda
+  GET /getLayer (GeoserverLayerList)
+  Then: GET /facility/getPub_location → cluster markers on map
+
+MAP LAYERS: harta, sewaan, parking, lampu, papan tanda, tanah lapang, padang,
+  bonggol (clusters from REST + WMS)
+
+PAGE: FACILITY GIS  Route: /main/dashboard/facility/location
+UI: Map #facility-public 600px, layer panel, search, results table, red popup
+ON LOAD:
+  EPBT GET /get_status_bayaran_sewaan_gis.json → sewaan status markers
+  GET /facility/getPub_location, /marris/getMarrisData
+  GET /facility/lampu_jalan (vector lampu markers)
+MAP LAYERS (checkbox → WMS):
+  harta→MDBG:harta, sewaan→MDBG:sewaan, lysaght/konkrit→MDBG:lampu_jalan (styles),
+  parking→MDBG:parking, papan tanda→Pt_Arah/Nm_Jln/Nm_Tmn/Amaran,
+  tanah lapang→TanahLapang_MDBG, padang→Padang, boundaries, roads, sungai, drone
+EPBT: Sewaan markers B/R/T/J; popup WMS GetFeatureInfo + BasemapInfoWindow
+
+PAGE: FACILITY LAPORAN  Route: /main/dashboard/facility/facility-report
+UI: Filter form + table + PDF/Excel (32px icons)
+ON LOAD: GET /list_taman, /get_mukim_list_harta, /get_mukim_list_sewaan, /mukim
+USER ACTION:
+  POST /facility/facility_report — see Section 15 / UI doc 28.1 for bodies
+  POST /facility/pdfFacility | POST /pdf | POST /file-export
+
+PAGE: FACILITY STATISTIK  Route: /main/dashboard/facility/facility-report/statistik
+UI: Same charts as dashboard + ePBT sewaan bar charts (4 status charts)
+ON LOAD: GET /facility/facilityDashboard, /marris_dashboard
+  EPBT GET /get_status_bayaran_sewaan.php, /epbtKategoriPremisSewaan_print.php
+
+LEGACY FACILITY PAGES (routes exist, not in main side menu):
+  /facility/task-force      — task force management
+  /facility/enforce-pic     — GET/POST /facility/getPIC, /facility/createPic
+  /facility/task_list       — GET /facility/getTask
+  /facility/facility-service— service map (same GIS pattern as location)
+  /facility/booking, /facility/message, /facility/contractor, /facility/contractor-pic
+  CRUD APIs: /facility/addLocation, PUT /facility/updateLocation,
+    /facility/addEnforcer, /facility/assignTask, /facility/streetLight,
+    PUT /facility/updateStreetLight, /facility/addParking, PUT /facility/updateParking
+
+--------------------------------------------------------------------------------
+16.4 SMART LICENSE MODULE
+--------------------------------------------------------------------------------
+
+PAGE: LICENSE DASHBOARD  Route: /main/dashboard/license
+UI LAYOUT:
+  Row 1: Map col-md-6 | Summary col-md-4 | KPI col-md-2 (Bil/Resit/Jurnal/Tertunggak)
+  Row 2: Full-width payment doughnut + legend table
+  Row 3: LokasiPremis bar col-lg-6 | kategoriPremis bar col-lg-6
+
+CHARTS:
+  statusBayaranChart (doughnut) | EPBT GET /get_status_bayaran.php
+  LokasiPremisChart (bar)       | GET /license/pelesenan_data
+  kategoriPremisChart (bar)     | GET /license/pelesenan_data
+
+ON LOAD:
+  GET /getLayer, /mukim, /license/pelesenan_data, /kwsan_operasi
+MAP: pelesenan clusters, legend 24px icons
+
+PAGE: LICENSE GIS  Route: /main/dashboard/license/gis
+UI: Map, pelesenan layer + EPBT status filters, ePBT reload button, blue popup
+ON LOAD:
+  EPBT GET /get_status_lesen_gis.json → Aktif/Tamat markers
+  (commented) EPBT payment markers from get_status_bayaran_gis_pelesenan.json
+USER ACTION:
+  ePBT reload: GET /get_status_lesen_gis.php → window.location.reload()
+  Map click popup: EPBT GET /get_pelesenan_epbt.php?noakaun={id}
+MAP LAYERS: MDBG:pelesenan + boundaries, roads, sungai, guna tanah, drone tiles
+
+PAGE: LICENSE SENARAI  Route: /main/dashboard/license/gis/senarai
+UI: Table of premises + map highlight
+ON LOAD: GET /license/pelesenan_data
+
+PAGE: LICENSE LAPORAN  Route: /main/dashboard/license/report
+UI: Kategori premis dropdown (9 types) + conditional lokasi/mukim filters
+ON LOAD: GET /license/list_taman_rmhKedai, /license/list_mukim_kilang
+USER ACTION:
+  POST /license/more_filter_laporan_lesen { type, data }
+  POST /license/license_report { type, reportType, mukim, lokasiKilang }
+                        or { type, reportType, location, subkategori }
+  POST /license/pdfLicense | POST /license/excelLicense
+
+PAGE: LICENSE STATISTIK  Route: /main/dashboard/license/report/statistic
+CHARTS:
+  ReportLokasiPremisChart       | Bar      | GET /license/pelesenan_data
+  ReportStatusBayaranChart      | Doughnut | EPBT /get_status_bayaran.php
+  ReportKategoriLesenAktifChart | Bar      | EPBT /epbtKategoriPremisPelesenan_print.php
+  ReportKategoriLesenTamatChart | Bar      | EPBT same + StatusLesen json
+
+--------------------------------------------------------------------------------
+16.5 SMART ASSESSMENT MODULE
+--------------------------------------------------------------------------------
+
+PAGE: ASSESSMENT DASHBOARD  Route: /main/dashboard/assessment
+UI LAYOUT:
+  Row 1: Map col-md-6 | Summary col-md-4 | KPI col-md-2 (4 payment cards, RM prefix)
+  Row 2: Payment doughnut | Lokasi premis bar
+  Row 3: Full-width kategori premis bar (41.5rem container)
+
+CHARTS:
+  statusBayaranChart  | Doughnut | EPBT /get_status_bayaran_taksiran.php
+  lokasiPremis chart  | Bar      | GET /assessment/penilaian_lokasi
+  kategoriPremisChart | Bar      | GET /assessment/penilaian_data
+
+ON LOAD: GET /getLayer, /mukim, /kwsan_operasi
+MAP: Penilaian + CBK legend, cluster markers
+
+PAGE: ASSESSMENT GIS  Route: /main/dashboard/assessment/gis
+UI: Penilaian + CBK layers, EPBT payment filters, ePBT reload, dark blue popup
+ON LOAD:
+  EPBT GET /get_status_bayaran_taksiran_gis.json — taksiran markers B/R/T/J
+  EPBT GET /get_status_bayaran_sewaan_gis.json — sewaan markers
+USER ACTION:
+  ePBT reload: GET /get_status_bayaran_taksiran_gis.php + sewaan_gis.php
+  Popup: EPBT /get_penilaian_epbt.php?noakaun= | /get_sewaan_epbt.php
+MAP LAYERS: MDBG:Penilaian, MDBG:CBK, MDBG:sewaan + standard boundaries
+
+PAGE: ASSESSMENT LAPORAN  Route: /main/dashboard/assessment/report
+UI: Taksiran | CBK dropdown + taman/kategori filters
+ON LOAD: GET /list_taman_assessment, /assessment/kategori_premis, /assessment/kategori_cbk
+USER ACTION:
+  POST /assessment/more_filter_report { type, ... }
+  POST /assessment/assessment_report { type, tmn, kategori, ... }
+  POST /assessment/pdfAssessment | POST /assessment/excelAssessment
+
+PAGE: ASSESSMENT STATISTIK  Route: /main/dashboard/assessment/report/statistic
+CHARTS:
+  ReportStatusBayaranTaksiranChart | Doughnut | EPBT taksiran payment
+  KategoriCBKChart                 | Bar      | GET /assessment/kategori_cbk
+  ReportKategoriPremisBil/Resit/Tertunggak/Jurnal TakChart | Bar | EPBT taksiran kategori
+
+--------------------------------------------------------------------------------
+16.6 eMARRIS MODULE
+--------------------------------------------------------------------------------
+
+PAGE: MARRIS DASHBOARD  Route: /main/dashboard/marris
+UI LAYOUT:
+  Row 1: Map col-md-6 | Summary col-md-4 | KPI col-md-2 (km jalan, bonggol, lampu, papan tanda)
+  Rows 2-4: lampu pie, bonggol pie, jalan marris pie (350px), point mula/akhir bars
+  Row 5: Ranked mukim list "Jalan Marris Mengikut Lokasi"
+
+CHARTS:
+  lampuChart (pie)           | GET /marris_dashboard
+  bonggolChart (pie)         | GET /list_bonggol
+  jalanMarrisPieChart        | GET /jln_marris
+  papanTandaBarChart (bar)   | GET /marris_dashboard
+  pointMulaChart, pointAkhirChart | GET /marris_dashboard
+
+ON LOAD:
+  GET /kwsan_operasi, /mukim, /marris_dashboard
+  GET /marris/getMarrisData, /marris/getStreetLamp, /list_papan_tanda, /list_bonggol
+
+PAGE: MARRIS GIS  Route: /main/dashboard/marris/gis
+UI: Jalan Marris JRB/PLB (default on), points, yellow popup, MMS360 search
+MAP LAYERS: Jln_marris_JRB, Jln_marris_PLB, Pt_Mula/Akhir JRB/PLB, bonggol,
+  lampu_jalan, papan tanda layers, boundaries
+
+PAGE: BONGGOL  Route: /main/dashboard/marris/bonggol
+UI: CRUD table + map markers, add dialog with map
+ON LOAD: GET /list_bonggol, GET /list_bonggol_types
+USER ACTION: POST /add_bonggol | PUT /update_bonggol
+MAP: MDBG:bonggol WMS + vector from /list_bonggol
+
+PAGE: PAPAN TANDA  Route: /main/dashboard/marris/papan_tanda
+ON LOAD: GET /list_papan_tanda, GET /marris/list_papan_tanda_groupbytypes
+USER ACTION: POST /add_papan_tanda | PUT /update_papan_tanda
+MAP: Pt_Arah, Pt_Nm_Jln, PT_Nm_Tmn, Pt_Amaran
+
+PAGE: TIANG LAMPU  Route: /main/dashboard/marris/tiang-lampu
+ON LOAD: GET /marris/getStreetLamp, GET /marris/marris_category
+USER ACTION: POST /facility/streetLight | PUT /facility/updateStreetLight (via add dialog)
+MAP: MDBG:lampu_jalan + vector markers
+
+PAGE: MARRIS LAPORAN  Route: /main/dashboard/marris/report
+ON LOAD: GET /list_taman
+USER ACTION:
+  POST /facility/jenis_lampu { tmn } | POST /facility/kandungan_pt { type, tmn }
+  POST /report_marris { type, tmn }
+  POST /marris/pdfMarris | POST /marris/ExcelMarris
+
+PAGE: MARRIS STATISTIK  Route: /main/dashboard/marris/statistik
+CHARTS: lampu pie, bonggol pie, jalan pie, papan tanda bar — same APIs as dashboard
+
+--------------------------------------------------------------------------------
+16.7 DRONE MODULE
+--------------------------------------------------------------------------------
+
+PAGE: DRONE DASHBOARD  Route: /main/dashboard/drone
+UI: Map col-md-8 (37rem) | Summary col-md-4 | bar chart droneFile (may be commented)
+ON LOAD:
+  GET /getDroneFile, /getCountFile, /mukim, /kwsan_operasi
+MAP: Drone footprint from /getDroneFile coordinates
+
+PAGE: DRONE GIS  Route: /main/dashboard/drone/gis
+UI: Map 600px, drone merge layer legend, print button, upload UI
+ON LOAD: GET /getLayer, GET /getDroneFile
+MAP LAYERS: Belanja_merge, Sungai Terap/Raia_merge, Tg.Tualang_merge, Ulu_Kinta_merge
+USER ACTION:
+  POST /uploadFile (FormData) | POST /droneFile | POST /chunkUpload (FormData chunk)
+  PATCH /updateDrone { id, status, ... }
+
+PAGE: DRONE LAPORAN  Route: /main/dashboard/drone/report
+UI: Status filter (Pending/Upload) + table
+USER ACTION:
+  POST /searchDrone { status, ... }
+  POST /pdf { type: "drone", value: [...] }
+  POST /file-export
+
+PAGE: DRONE STATISTIK  Route: /main/dashboard/drone/report/statistics
+CHART: droneFile bar | GET /getCountFile
+
+--------------------------------------------------------------------------------
+16.8 LEGACY WASTE & COMPLAINT
+--------------------------------------------------------------------------------
+
+PAGE: WASTE DASHBOARD  /main/dashboard/waste
+UI: ngx-charts prototype, OSM map — partial wiring
+ON LOAD: GET /sensor_list, GET /contractList (partial)
+
+WASTE SUB-PAGES:
+  /waste/contractor  — GET /contractList, /contractor_PIC, /contractor_category
+  /waste/sensor      — GET /sensor_list
+  /waste/collection, /tasks, /notication — legacy UI
+  /waste/complaint   — complaint list UI
+
+PAGE: COMPLAINT  /main/dashboard/complaint — standalone legacy page
+MESSAGE API: GET /msg_list
+
+--------------------------------------------------------------------------------
+16.9 SHARED COMPONENTS (used on multiple GIS pages)
+--------------------------------------------------------------------------------
+
+app-summary (dashboard):
+  ON LOAD: GET /eis/eisAmount (summary KPI text)
+
+SearchDataComponent (GIS search):
+  POST /searchGunaTnh { type: "semasa"|"zoning", kod: string }
+  POST /searchPoint — body varies by premise_type_val:
+    parking|lampu|papan tanda|Padang|Tanah Lapang|Bonggol|JRB|PLB|
+    Premis Perniagaan|Penilaian|Jalan Marris|point mula|point akhir
+    Examples:
+      { type, code } — most types
+      { type: "papan tanda", code, category: papan_type }
+      { type: "Tanah Lapang", code: mukim }
+      { type: "point mula", category: "jrb", jenis_jalan: jrbType }
+    Response: { filter_results: [...] }
+
+GeoserverLayerList action:
+  GET /getLayer — returns { layer_Name: [...] } for drone layer names (used on dashboards)
+
+File upload (global):
+  POST {API_BASE}/upload_file — environment.uploadfileURL (image uploads)
+
+================================================================================
+17. COMPLETE REST API INDEX (ALL ENDPOINTS + PAYLOADS)
+================================================================================
+
+Base: {API_BASE} = http://175.139.242.50/web-serviceMDBG/public/api
+Auth: Authorization: Bearer {token} on all except POST /loginUser
+
+--- AUTH & PROFILE ---
+POST /loginUser
+  Body: { email, password }
+POST /logoutUser
+  Body: { token, userDetails }  Headers: Bearer
+GET  /userDetails/{email}
+POST /updateProfile
+  Body: user profile object (first_name, last_name, phone, etc.)
+POST /changePassword
+  Body: { email, old_password, new_password, ... }
+POST /forget_password
+  Body: { email }
+PUT  /updateUserAccess
+  Body: module access flags update
+POST /listEmail
+  Body: { email }
+GET  /info
+  Health/info endpoint
+
+--- USER ACCESS & ADMIN ---
+GET  /audit_trail
+POST /createDepartment
+  Body: { name, ... }
+GET  /list_department
+GET  /list_user
+GET  /mukim
+GET  /kwsan_operasi
+POST /createAuthority
+  Body: { username, password, first_name, last_name, email, department_id,
+          license, facility, marris, drone, assessment, eis, category }
+POST /createUser
+  Body: { username, password, first_name, last_name, email, department_id, category }
+POST /updateStaff
+  Body: createAuthority fields + id
+POST /updateAdmin
+  Body: createUser fields
+POST /deleteUser
+  Body: { email } or user identifier
+POST /user_activity
+  Body: activity log payload
+
+--- SHARED LOOKUPS & SEARCH ---
+GET  /gunaTanah
+POST /searchGunaTnh
+  Body: { type: "semasa"|"zoning", kod: string }
+POST /searchPoint
+  Body: { type: string, code?: string, category?: string, jenis_jalan?: string }
+POST /deleteRecord
+  Body: record identifier (admin cleanup)
+GET  /list_taman
+GET  /list_harta
+GET  /get_mukim_list_harta
+GET  /get_mukim_list_sewaan
+POST /pdf
+  Body: { type, value, reportType?, tanahLpgAmount?, totalOverall? }
+  Drone: { type: "drone", value: [...] }
+POST /file-export
+  Body: { type: "taman"|"mukim", data, reportType, total_amount?, tanahLpgAmount? }
+  Response: blob (Excel)
+
+--- EIS ---
+GET  /eis/eisAmount
+POST /eis/reportEISRecord
+  Body: { gunaTanahType, type, zoningType }
+POST /eis/pdfEIS
+  Body: report payload
+POST /eis/excelEIS
+  Body: report payload  Response: blob
+
+--- FACILITY ---
+GET  /facility/facilityDashboard
+GET  /facility/getPIC
+POST /facility/createPic
+GET  /facility/getCategory
+POST /facility/addEnforcer
+GET  /facility/getEnforcer
+POST /facility/addLocation
+PUT  /facility/updateLocation
+GET  /facility/getFacilityType
+GET  /facility/getPub_location
+  Response: { awam: [...], parking: [...] }
+POST /facility/assignTask
+GET  /facility/getTask
+GET  /facility/getStreetLamp
+POST /facility/streetLight
+PUT  /facility/updateStreetLight
+GET  /facility/getParking
+GET  /facility/dataParking
+GET  /facility/lampu_jalan
+POST /facility/addParking
+PUT  /facility/updateParking
+GET  /facility/countCategory
+POST /facility/facility_report
+  Body: { type, tmn } | { type, mukim, jenisHarta } | { type, mukim, kategoriSewa }
+        | { type, mukim, status }
+POST /facility/pdfFacility
+  Body: { value, type, title, totalOverall }
+POST /facility/status_warta
+  Body: { mukim: string }
+POST /facility/kategori_sewaan
+  Body: { mukim: string }
+POST /facility/jenis_harta
+  Body: { mukim: string }
+POST /facility/jenis_lampu
+  Body: { tmn: string }
+POST /facility/kandungan_pt
+  Body: { type: string, tmn: string }
+
+--- LICENSE ---
+GET  /license/pelesenan_data
+POST /license/pelesenan_lokasi
+  Body: filter payload
+GET  /license/kategori_premis
+GET  /license/report_kategori_premis
+GET  /license/list_taman_rmhKedai
+GET  /license/list_mukim_kilang
+POST /license/license_report
+  Body: { type, reportType, mukim, lokasiKilang } | { type, reportType, location, subkategori }
+POST /license/more_filter_laporan_lesen
+  Body: { type, data }
+POST /license/pdfLicense
+  Body: { value, type, title, totalOverall }
+POST /license/excelLicense
+  Body: { data, reportType, total_amount }  Response: blob
+
+--- ASSESSMENT ---
+GET  /list_taman_assessment
+GET  /assessment/filtered_tamanPenilaian
+GET  /assessment/penilaian_data
+GET  /assessment/sewaan_data
+GET  /assessment/cbk_data
+GET  /assessment/kategori_cbk_data
+GET  /assessment/penilaian_lokasi
+GET  /assessment/kategori_premis
+GET  /assessment/kategori_cbk
+POST /assessment/more_filter_report
+  Body: filter object per report type
+POST /assessment/assessment_report
+  Body: { type: "taksiran"|"cbk", tmn, kategori, subkategori, ... }
+POST /assessment/pdfAssessment
+POST /assessment/excelAssessment  Response: blob
+
+--- MARRIS ---
+GET  /list_bonggol
+GET  /marris/jenis_bonggol
+GET  /list_bonggol_types
+POST /add_bonggol
+  Body: bonggol record { latitude, longitude, jenis, taman, ... }
+PUT  /update_bonggol
+GET  /list_papan_tanda
+POST /add_papan_tanda
+PUT  /update_papan_tanda
+GET  /getCount
+GET  /jln_marris
+GET  /ttl_tmn
+POST /report_marris
+  Body: { type, tmn }
+GET  /marris_dashboard
+GET  /marris/list_papan_tanda_groupbytypes
+GET  /marris/marris_category
+GET  /marris/getStreetLamp
+GET  /marris/getMarrisData
+  Response: { papan_tanda_list, bonggol_list, street_Lamp }
+POST /marris/pdfMarris
+POST /marris/ExcelMarris  Response: blob
+
+--- DRONE ---
+GET  /getLayer
+  Response: { layer_Name: [...] }
+GET  /getDroneFile
+GET  /getCountFile
+POST /uploadFile
+  Body: FormData (GeoTIFF)
+POST /droneFile
+  Body: drone metadata + file reference
+POST /chunkUpload
+  Body: FormData file chunk
+PATCH /updateDrone
+  Body: { id, status, ... }
+POST /searchDrone
+  Body: { status: "Pending"|"Upload"|... }
+
+--- LEGACY WASTE ---
+GET  /contractList
+GET  /contractor_PIC
+GET  /contractor_category
+GET  /sensor_list
+GET  /msg_list
+
+--- FILE UPLOAD (separate URL) ---
+POST {API_BASE}/upload_file
+  environment.uploadfileURL — image uploads for facilities etc.
+
+================================================================================
+18. GEOSERVER & EPBT ENDPOINT INDEX (BY PAGE)
+================================================================================
+
+--- GEOSERVER WMS (all pages with maps) ---
+URL: http://175.139.242.50:8090/geoserver/MDBG/wms
+Params: LAYERS=MDBG:{layer}, TILED=true, STYLES={style}
+Click: GetFeatureInfo INFO_FORMAT=application/json
+
+| Layer name              | Style(s)                    | Pages using layer        |
+|-------------------------|-----------------------------|--------------------------|
+| MDBG:Daerah_Perak       | MDBG:Sempadan_negeri        | All GIS, dashboards      |
+| MDBG:Daerah_MDBG        | default                     | All GIS                  |
+| MDBG:Mukim_MDBG         | default                     | All GIS (default visible)|
+| MDBG:kaw_oper_shp       | default                     | Facility/EIS/License/Assess GIS |
+| MDBG:Taman_MDBG         | default                     | All GIS                  |
+| MDBG:Jalan_MDBG         | default                     | All GIS                  |
+| MDBG:Sungai_MDBG        | MDBG_Sungai                 | All GIS                  |
+| MDBG:Gunatanah_Semasa   | gunatanah_semasa, MDBG:GTN_SMS | GIS search, EIS      |
+| MDBG:gunatanah_zoning_shp | default                   | GIS, EIS charts          |
+| MDBG:LOT_NDCDB_MDBG     | default                     | GIS lot search           |
+| MDBG:harta              | Harta_Icon                  | Facility, EIS            |
+| MDBG:sewaan             | Sewaan_Icon                 | Facility, Assessment, EIS|
+| MDBG:pelesenan          | Pelesenan_Icon              | License, EIS             |
+| MDBG:Penilaian          | Penilaian_Icon              | Assessment, EIS          |
+| MDBG:CBK                | CBK_Icon                    | Assessment, EIS          |
+| MDBG:parking            | MDBG_parkingIcon            | Facility, EIS            |
+| MDBG:lampu_jalan        | MDBG_Lampu_konkrit/lysaght/…| Facility, Marris         |
+| MDBG:TanahLapang_MDBG   | tanah_lapang_* status styles| Facility                 |
+| MDBG:Padang             | padang_MDBG                 | Facility                 |
+| MDBG:bonggol            | bonggol                     | Marris, Facility, EIS    |
+| MDBG:Pt_Arah/Jln/Tmn/Amaran | papan_tanda_*           | Marris, Facility         |
+| MDBG:Pt_Mula/Akhir JRB/PLB  | point_mula/akhir_jrb_plb | Marris                   |
+| MDBG:Jln_marris_JRB/PLB | default (visible default)   | Marris GIS               |
+| MDBG:Belanja_merge      | default                     | Drone, Facility GIS      |
+| MDBG:Sungai Terap_merge | default                     | Drone, Facility GIS      |
+| MDBG:Sungai Raia_merge  | default                     | Drone GIS                |
+| MDBG:Tg.Tualang_merge   | default                     | Drone, Facility GIS      |
+| MDBG:Ulu_Kinta_merge    | default                     | Drone, Facility GIS      |
+
+WFS (vector/cluster source in map-layer.ts):
+  MDBG:parking, MDBG:Daerah_Perak, MDBG:Mukim_MDBG, MDBG:pelesenan, MDBG:Penilaian,
+  MDBG:sewaan, MDBG:harta, MDBG:bonggol, signboard layers, point layers
+
+--- EPBT ENDPOINTS (payment & lesen data) ---
+Base: http://175.139.242.50/epbtMDBG
+
+| Endpoint                              | Method | Used on page(s)                    |
+|---------------------------------------|--------|------------------------------------|
+| get_status_bayaran.php                | GET    | License dashboard/statistik, EIS   |
+| get_status_bayaran_gis.php?no_akaun=  | GET    | License GIS popup detail           |
+| get_status_bayaran_gis_pelesenan.php  | GET    | License GIS reload                 |
+| get_status_bayaran_gis_pelesenan.json | GET    | License GIS markers (optional)     |
+| get_status_lesen_gis.php              | GET    | License GIS ePBT reload              |
+| get_status_lesen_gis.json             | GET    | License GIS Aktif/Tamat markers    |
+| get_pelesenan_epbt.php?noakaun=       | GET    | License/Assessment GIS popup modal   |
+| get_status_bayaran_taksiran.php       | GET    | Assessment dashboard, EIS          |
+| get_status_bayaran_taksiran_gis.php   | GET    | Assessment GIS reload              |
+| get_status_bayaran_taksiran_gis.json  | GET    | Assessment GIS taksiran markers    |
+| get_penilaian_epbt.php?noakaun=       | GET    | Assessment GIS popup (index.html)  |
+| get_status_bayaran_sewaan.php         | GET    | Assessment/EIS charts              |
+| get_status_bayaran_sewaan_gis.php     | GET    | Assessment GIS sewaan reload       |
+| get_status_bayaran_sewaan_gis.json    | GET    | Facility/Assessment GIS sewaan markers |
+| get_sewaan_epbt.php?noakaun=          | GET    | Assessment GIS sewaan popup          |
+| epbtKategoriPremisPelesenan_print.php | GET    | License statistik charts           |
+| epbtKategoriPremisPelesenan.php       | GET    | License statistik refresh          |
+| epbtKategoriStatusLesenPelesenan.json | GET    | License statistik                  |
+| epbtKategoriStatusLesenPelesenan.php  | GET    | License statistik refresh          |
+| epbtKategoriPremisTaksiran_print.php  | GET    | Assessment statistik               |
+| epbtKategoriPremisTaksiran.php        | GET    | Assessment statistik refresh       |
+| epbtKategoriPremisSewaan_print.php    | GET    | Facility statistik, EIS            |
+| epbtKategoriPremisSewaan.php          | GET    | Facility statistik refresh         |
+| get_jumlahEPBT_lesen_taksiran_sewa.php| GET    | EIS-EPBT component                 |
+| get_statistik_bangsa_epbt.php         | GET    | EIS-EPBT                           |
+| get_statistik_kategori_pelesenEPBT.php| GET    | EIS-EPBT                           |
+| get_statistik_prestasi_kutipanLesen_epbt.php | GET | EIS-EPBT                      |
+| get_statistik_kutipanTaksiran_epbt.php| GET    | EIS-EPBT                           |
+| get_statistik_kutipanSewaan_epbt.php  | GET    | EIS-EPBT                           |
+
+EPBT GIS reload pattern (License & Assessment):
+  1. User clicks reload button
+  2. GET *.php regenerate endpoint
+  3. window.location.reload() — re-fetches *.json on init
+
+================================================================================
+19. LARAVEL MIGRATION NOTES
+================================================================================
+
+RECOMMENDED APPROACH
+--------------------
+1. Keep existing REST API backend OR rebuild API inside new Laravel app
+   (the current API at /web-serviceMDBG/public/api appears to already be Laravel/PHP)
+
+2. Rebuild FRONTEND in Laravel + Tailwind:
+   Option A: Blade layouts + Alpine.js + OpenLayers (simpler, SSR-friendly)
+   Option B: Laravel + Inertia.js + Vue/React + Tailwind (SPA-like Angular experience)
+   Option C: Laravel API + separate Tailwind SPA (closest to current architecture)
+
+3. Reuse unchanged:
+   - All GeoServer WMS/WFS URLs and layer names
+   - EPBT PHP scripts (or migrate to Laravel controllers gradually)
+   - Same API endpoint paths if keeping existing backend
+
+4. Replace:
+   - NGXS → Laravel session + Eloquent
+   - Angular Material → Tailwind UI components
+   - Hash routing → Laravel named routes
+   - CustomHttpInterceptor → Laravel middleware (auth:sanctum)
+
+5. Map pages: Keep OpenLayers JS library — copy layer config from map-layer.ts
+   into a Laravel Vite JS module. GeoServer URLs stay identical.
+
+6. Environment config: Use Laravel .env:
+   API_URL=http://175.139.242.50/web-serviceMDBG/public/api
+   GEOSERVER_URL=http://175.139.242.50:8090
+   EPBT_URL=http://175.139.242.50/epbtMDBG
+   IMAGE_URL=http://175.139.242.50/smartx_mdbg_img
+   ICON_URL=http://175.139.242.50/mdbg_icon
+
+7. Apache deployment (your Linux server):
+   - Laravel public/ as document root
+   - mod_rewrite for SPA-style routes
+   - GeoServer remains separate service on port 8090
+   - EPBT PHP can be migrated into Laravel routes over time
+
+PRIORITY BUILD ORDER FOR CLONE
+-------------------------------
+Phase 1: Auth (login, logout, module picker, profile, access control)
+Phase 2: Shared layout (header, sidebar, module tabs) in Tailwind
+Phase 3: One module end-to-end (License or Assessment — has GIS + report)
+Phase 4: Remaining modules (Facility, Marris, EIS, Drone)
+Phase 5: Admin (audit trail, PBT settings)
+Phase 6: Legacy waste/complaint (if still needed)
+
+================================================================================
+20. SUGGESTED LARAVEL ROUTE STRUCTURE
+================================================================================
+
+GET  /                              → login
+POST /login                         → authenticate
+POST /logout                        → logout
+GET  /forgot-password               → forgot password form
+POST /forgot-password               → send reset
+
+GET  /module                        → module picker (auth middleware)
+GET  /profile                       → user profile
+
+GET  /admin                         → admin dashboard
+GET  /admin/access-control          → user management
+GET  /admin/pbt-settings            → PBT config
+
+GET  /facility                      → facility dashboard
+GET  /facility/gis                  → facility map
+GET  /facility/report               → facility report
+GET  /facility/report/statistics    → facility statistics
+
+GET  /eis                           → eis dashboard
+GET  /eis/gis                       → eis map
+GET  /eis/report                    → eis report
+
+GET  /license                       → license dashboard
+GET  /license/gis                   → license map
+GET  /license/report                → license report
+GET  /license/report/statistics     → license statistics
+
+GET  /assessment                    → assessment dashboard
+GET  /assessment/gis                → assessment map
+GET  /assessment/report             → assessment report
+GET  /assessment/report/statistics  → assessment statistics
+
+GET  /marris                        → marris dashboard
+GET  /marris/gis                    → marris map
+GET  /marris/bonggol                → bonggol CRUD
+GET  /marris/signboard              → papan tanda CRUD
+GET  /marris/street-lamp            → tiang lampu
+GET  /marris/report                 → marris report
+GET  /marris/statistics             → marris statistics
+
+GET  /drone                         → drone dashboard
+GET  /drone/gis                     → drone map
+GET  /drone/report                  → drone report
+GET  /drone/report/statistics       → drone statistics
+
+API routes (if rebuilding backend in same Laravel app):
+  Route::prefix('api')->group(...) — mirror all endpoints in Section 17
+
+Related documentation:
+  UI_UX_REFERENCE_FOR_LARAVEL_CLONE.txt — map/chart sizes, colors, layouts (Section 16-29)
+  map-layers.txt — GeoServer layer names and styles
+  src/app/shared/service/modules/*.service.ts — API client source of truth
+
+================================================================================
+21. SUGGESTED LARAVEL CONTROLLER / SERVICE MAP
+================================================================================
+
+Controller / Service              | Covers
+----------------------------------|----------------------------------
+AuthController                    | login, logout, profile, password
+UserAccessController              | users, departments, module flags
+AdminController                   | audit trail
+FacilityController                | all /facility/* endpoints
+MarrisController                  | all marris + bonggol + papan tanda
+AssessmentController              | all /assessment/* endpoints
+LicenseController                 | all /license/* endpoints
+EisController                     | all /eis/* endpoints
+DroneController                   | upload, search, drone GIS
+ReportController                  | shared PDF/Excel generation
+GeoServerService                  | WMS/WFS URL builder (no server-side GIS logic)
+EpbtService                       | wrapper for EPBT PHP calls (migrate later)
+MapSearchController               | /searchGunaTnh, /searchPoint
+
+================================================================================
+END OF DOCUMENT
+================================================================================
+
+Related file in this folder: map-layers.txt (detailed WMS layer names & styles)
+
+For questions when rebuilding:
+- Start with Section 4 (user journey) to understand flow
+- Section 10 + 11 for all backend URLs to implement/wire
+- Section 13 for all map layers to configure in OpenLayers
+- Section 8 for what each page should display and do

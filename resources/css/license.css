@@ -1,0 +1,1506 @@
+.license-card {
+    background:#ffffff;
+    border:1px solid #e8eef6;
+    border-radius:24px;
+    box-shadow:0 14px 40px rgba(15,76,129,.08);
+}
+
+.license-kpi {
+    background:#ffffff;
+    border:1px solid #e8eef6;
+    border-radius:22px;
+    padding:22px;
+    box-shadow:0 12px 34px rgba(15,76,129,.08);
+    border-top:4px solid #0F4C81;
+}
+
+.license-kpi span {
+    display:block;
+    color:#64748b;
+    font-size:.9rem;
+    font-weight:600;
+}
+
+.license-kpi strong {
+    display:block;
+    margin-top:8px;
+    color:#0F4C81;
+    font-size:2rem;
+    line-height:1;
+}
+
+.license-section-title {
+    color:#0f172a;
+    font-size:1.25rem;
+    font-weight:700;
+}
+
+.license-muted {
+    color:#64748b;
+}
+
+#licenseMap {
+    width:100%;
+    height:100%;
+    min-height:610px;
+    border-radius:18px;
+    overflow:hidden;
+    background:#e2e8f0;
+}
+
+.license-map-card {
+    display:flex;
+    flex-direction:column;
+}
+
+.license-map-card > .relative {
+    flex:1;
+    min-height:610px;
+}
+
+.license-map-legend {
+    position:absolute;
+    top:18px;
+    left:18px;
+    z-index:500;
+    min-width:170px;
+    padding:16px;
+    border-radius:18px;
+    background:rgba(255,255,255,.92);
+    border:1px solid rgba(226,232,240,.9);
+    box-shadow:0 14px 34px rgba(15,23,42,.14);
+    backdrop-filter:blur(10px);
+}
+
+.license-map-legend h4 {
+    margin-bottom:12px;
+    font-size:1rem;
+    font-weight:800;
+    color:#0f172a;
+}
+
+.license-map-legend div {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#1e293b;
+    font-weight:700;
+    font-size:.9rem;
+}
+
+.license-summary-table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+.license-summary-table th,
+.license-summary-table td {
+    padding:13px 10px;
+    border-bottom:1px solid #e2e8f0;
+    text-align:left;
+}
+
+.license-summary-table th {
+    color:#0f172a;
+    font-weight:800;
+}
+
+.license-summary-table td:last-child,
+.license-summary-table th:last-child {
+    text-align:right;
+}
+
+.license-chart-box {
+    position:relative;
+    height:320px;
+}
+
+.license-chart-box.tall {
+    height:380px;
+}
+
+.license-gis-page {
+    font-family:'Inter', sans-serif;
+    background:radial-gradient(circle at top left, rgba(15,76,129,.045), transparent 34rem), #f8fafc;
+}
+
+.license-gis-heading {
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:1.5rem;
+    margin-bottom:1.5rem;
+}
+
+.license-eyebrow {
+    margin-bottom:.45rem;
+    color:#0F4C81;
+    font-size:.75rem;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+}
+
+.license-gis-heading h1 {
+    color:#0f172a;
+    font-size:1.875rem;
+    line-height:1.15;
+    font-weight:800;
+}
+
+.license-gis-heading p:last-child {
+    margin-top:.5rem;
+    max-width:48rem;
+    color:#64748b;
+    font-size:.95rem;
+    line-height:1.55;
+}
+
+.license-gis-actions {
+    display:flex;
+    align-items:center;
+    gap:1rem;
+    flex-wrap:wrap;
+}
+
+.license-layer-switch {
+    display:inline-flex;
+    align-items:center;
+    gap:.65rem;
+    color:#334155;
+    font-size:.9rem;
+    font-weight:700;
+}
+
+.license-layer-switch input {
+    display:none;
+}
+
+.license-layer-switch span {
+    position:relative;
+    width:42px;
+    height:24px;
+    border-radius:999px;
+    background:#cbd5e1;
+    transition:background .2s ease;
+}
+
+.license-layer-switch span::after {
+    content:"";
+    position:absolute;
+    left:3px;
+    top:3px;
+    width:18px;
+    height:18px;
+    border-radius:999px;
+    background:#fff;
+    box-shadow:0 2px 6px rgba(15,23,42,.18);
+    transition:transform .2s ease;
+}
+
+.license-layer-switch input:checked + span {
+    background:#0F4C81;
+}
+
+.license-layer-switch input:checked + span::after {
+    transform:translateX(18px);
+}
+
+#licenseEpbtButton {
+    height:42px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.45rem;
+    padding:0 1rem;
+    border:1px solid #d8e2ef;
+    border-radius:12px;
+    background:#fff;
+    color:#0F4C81;
+    font-size:.9rem;
+    font-weight:800;
+    box-shadow:0 8px 22px rgba(15,76,129,.08);
+}
+
+#licenseEpbtButton svg {
+    width:17px;
+    height:17px;
+}
+
+.license-gis-map-card,
+.license-gis-table-card {
+    border:1px solid #e8eef6;
+    border-radius:24px;
+    background:#fff;
+    box-shadow:0 14px 40px rgba(15,76,129,.08);
+    overflow:hidden;
+}
+
+.license-gis-map-card {
+    scroll-margin-top:6.5rem;
+}
+
+.license-gis-map-stage {
+    position:relative;
+    min-height:620px;
+    background:#eaf1f7;
+}
+
+#licenseGisMap {
+    width:100%;
+    height:620px;
+    background:#e2e8f0;
+}
+
+.license-gis-toolbar {
+    position:absolute;
+    top:18px;
+    left:18px;
+    z-index:700;
+    overflow:hidden;
+    border:1px solid #e2e8f0;
+    border-radius:16px;
+    background:#fff;
+    box-shadow:0 14px 34px rgba(15,23,42,.14);
+}
+
+.license-gis-toolbar button {
+    width:50px;
+    height:50px;
+    display:grid;
+    place-items:center;
+    border:0;
+    border-bottom:1px solid #edf2f7;
+    background:#fff;
+    color:#334155;
+    transition:background .18s ease, color .18s ease;
+}
+
+.license-gis-toolbar button:last-child {
+    border-bottom:0;
+}
+
+.license-gis-toolbar button:hover {
+    background:#0F4C81;
+    color:#fff;
+}
+
+.license-gis-toolbar svg {
+    width:21px;
+    height:21px;
+}
+
+.license-basemap-menu {
+    position:absolute;
+    top:18px;
+    left:78px;
+    z-index:720;
+    min-width:180px;
+    padding:.55rem;
+    border:1px solid #e2e8f0;
+    border-radius:12px;
+    background:#fff;
+    box-shadow:0 16px 34px rgba(15,23,42,.16);
+}
+
+.license-basemap-menu label {
+    min-height:38px;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    padding:.45rem .55rem;
+    border-radius:9px;
+    color:#0f172a;
+    font-size:.9rem;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.license-basemap-menu label:hover {
+    background:#eef6ff;
+    color:#0F4C81;
+}
+
+.license-basemap-menu input {
+    width:15px;
+    height:15px;
+    accent-color:#0F4C81;
+}
+
+.license-gis-legend {
+    position:absolute;
+    top:18px;
+    right:18px;
+    z-index:680;
+    width:20rem;
+    max-width:calc(100% - 2rem);
+    max-height:min(560px, calc(100vh - 180px));
+    padding:0;
+    overflow:hidden;
+    border:1px solid rgba(226,232,240,.92);
+    border-radius:18px;
+    background:rgba(255,255,255,.94);
+    box-shadow:0 16px 38px rgba(15,23,42,.14);
+    backdrop-filter:blur(10px);
+}
+
+.license-legend-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    padding:.95rem 1.15rem;
+    border-bottom:1px solid #f1f5f9;
+}
+
+.license-gis-legend h2,
+.license-legend-header h2 {
+    margin:0;
+    color:#0f172a;
+    font-size:.98rem;
+    font-weight:800;
+}
+
+.license-legend-header button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:2rem;
+    height:2rem;
+    border:none;
+    border-radius:.65rem;
+    background:transparent;
+    color:#64748b;
+    cursor:pointer;
+}
+
+.license-legend-header button:hover {
+    background:#f1f5f9;
+}
+
+.license-legend-header button i,
+.license-legend-header button svg {
+    width:1.1rem;
+    height:1.1rem;
+    transition:transform .2s ease;
+}
+
+.license-legend-body {
+    max-height:min(500px, calc(100vh - 245px));
+    overflow-x:hidden;
+    overflow-y:auto;
+    padding:1rem 1.15rem 1.15rem;
+    display:grid;
+    gap:1rem;
+    scrollbar-width:thin;
+}
+
+.license-legend-group {
+    display:grid;
+    gap:.65rem;
+}
+
+.license-legend-group-title {
+    margin:0;
+    color:#0f172a;
+    font-size:.875rem;
+    font-weight:800;
+}
+
+.license-legend-group-items {
+    display:grid;
+    gap:.7rem;
+    padding-left:1rem;
+}
+
+.license-gis-legend .gis-layer-row {
+    display:flex;
+    align-items:flex-start;
+    gap:.625rem;
+    min-width:0;
+    color:#334155;
+    font-size:.875rem;
+    font-weight:600;
+    line-height:1.35;
+    cursor:pointer;
+}
+
+.license-gis-legend .gis-layer-row.compact {
+    font-size:.8125rem;
+}
+
+.license-gis-legend .gis-layer-row span {
+    min-width:0;
+    flex:1 1 auto;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+}
+
+.license-gis-legend .gis-layer-row .font-bold {
+    font-weight:800;
+    color:#0f172a;
+}
+
+.license-gis-legend .gis-layer-row img,
+.license-gis-legend .legend-line {
+    flex:0 0 auto;
+}
+
+.license-gis-legend img {
+    width:28px;
+    height:28px;
+    object-fit:contain;
+}
+
+.license-status-icon {
+    background: transparent !important;
+    border: none !important;
+}
+
+.license-status-icon img {
+    width: 40px;
+    height: 40px;
+    display: block;
+    max-width: none !important;
+    pointer-events: none;
+}
+
+.license-gis-legend .legend-checkbox {
+    width:16px;
+    height:16px;
+    margin-top:.15rem;
+    flex:0 0 16px;
+    accent-color:#0F4C81;
+    cursor:pointer;
+}
+
+.license-gis-legend .legend-line {
+    width:24px;
+    height:4px;
+    margin-top:.55rem;
+    border-radius:999px;
+    display:inline-block;
+}
+
+.license-coordinate-card {
+    position:absolute;
+    left:18px;
+    bottom:18px;
+    z-index:650;
+    padding:.55rem .7rem;
+    border:1px solid #d8e2ef;
+    border-radius:10px;
+    background:rgba(255,255,255,.9);
+    color:#64748b;
+    font-size:.82rem;
+    font-weight:800;
+    box-shadow:0 10px 24px rgba(15,23,42,.1);
+}
+
+.license-gis-table-card {
+    margin-top:2rem;
+}
+
+.license-gis-table-toolbar {
+    display:flex;
+    justify-content:flex-end;
+    padding:1.25rem;
+    border-bottom:1px solid #eef2f7;
+}
+
+.license-gis-search {
+    position:relative;
+    width:min(320px, 100%);
+}
+
+.license-gis-search input {
+    width:100%;
+    height:42px;
+    padding:0 2.55rem 0 .95rem;
+    border:1px solid #d8e2ef;
+    border-radius:12px;
+    background:#fff;
+    color:#334155;
+    font-size:.9rem;
+    font-weight:600;
+    outline:none;
+}
+
+.license-gis-search input:focus {
+    border-color:#0F4C81;
+    box-shadow:0 0 0 4px rgba(15,76,129,.1);
+}
+
+.license-gis-search button {
+    position:absolute;
+    top:50%;
+    right:.35rem;
+    width:32px;
+    height:32px;
+    display:grid;
+    place-items:center;
+    transform:translateY(-50%);
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    color:#0f172a;
+}
+
+.license-gis-search svg {
+    width:18px;
+    height:18px;
+}
+
+.license-gis-table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+.license-gis-table th,
+.license-gis-table td {
+    padding:1rem 1.25rem;
+    border-bottom:1px solid #eef2f7;
+    text-align:left;
+    vertical-align:top;
+    color:#0f172a;
+    font-size:.92rem;
+}
+
+.license-gis-table th {
+    background:#f8fafc;
+    font-weight:800;
+}
+
+.license-gis-table td {
+    font-weight:600;
+    line-height:1.55;
+}
+
+.license-row-actions {
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:.35rem;
+}
+
+.license-row-actions button {
+    width:40px;
+    height:40px;
+    display:grid;
+    place-items:center;
+    border:0;
+    border-radius:9px;
+    background:#0F6FFF;
+    color:#fff;
+}
+
+.license-row-actions svg {
+    width:18px;
+    height:18px;
+}
+
+.license-gis-pagination {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:1.2rem;
+    padding:1.15rem 1.25rem;
+    color:#64748b;
+    font-size:.88rem;
+    font-weight:600;
+}
+
+.license-gis-pagination label {
+    display:inline-flex;
+    align-items:center;
+    gap:.55rem;
+}
+
+.license-gis-pagination select {
+    height:34px;
+    border:1px solid #d8e2ef;
+    border-radius:10px;
+    background:#fff;
+    padding:0 .5rem;
+    color:#0f172a;
+    font-weight:800;
+}
+
+.license-gis-pagination button {
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    border:1px solid #d8e2ef;
+    border-radius:10px;
+    background:#fff;
+    color:#64748b;
+}
+
+.license-gis-pagination button:disabled {
+    opacity:.42;
+}
+
+.license-popup {
+    display:grid;
+    gap:.3rem;
+    min-width:220px;
+}
+
+.license-popup strong {
+    color:#0f172a;
+    font-size:.95rem;
+}
+
+.license-popup span {
+    color:#0F4C81;
+    font-weight:800;
+}
+
+.license-popup small {
+    color:#64748b;
+    line-height:1.45;
+}
+
+.license-report-page {
+    font-family:'Inter', sans-serif;
+    background:radial-gradient(circle at top left, rgba(15,76,129,.045), transparent 34rem), #f8fafc;
+}
+
+.license-report-shell {
+    font-family:'Inter', sans-serif;
+}
+
+.license-report-heading {
+    margin-bottom:1.25rem;
+}
+
+.license-report-heading h1 {
+    color:#0f172a;
+    font-size:1.875rem;
+    line-height:1.15;
+    font-weight:800;
+}
+
+.license-report-heading p:last-child {
+    margin-top:.5rem;
+    max-width:46rem;
+    color:#64748b;
+    font-size:.95rem;
+    line-height:1.55;
+}
+
+.license-report-tabs {
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    margin-bottom:1.25rem;
+    padding:.35rem;
+    border:1px solid #e2eaf5;
+    border-radius:16px;
+    background:rgba(255,255,255,.88);
+    box-shadow:0 10px 30px rgba(15,76,129,.07);
+}
+
+.license-report-tabs button {
+    height:42px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    padding:0 1rem;
+    border:0;
+    border-radius:12px;
+    background:transparent;
+    color:#475569;
+    font-size:.9rem;
+    font-weight:800;
+    transition:background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+.license-report-tabs button:hover {
+    color:#0F4C81;
+    background:#eef6ff;
+}
+
+.license-report-tabs button.active {
+    color:#fff;
+    background:linear-gradient(135deg, #0F4C81, #1D70B8);
+    box-shadow:0 12px 24px rgba(15,76,129,.16);
+}
+
+.license-report-tabs svg {
+    width:17px;
+    height:17px;
+}
+
+.license-report-card,
+.license-report-stat-card {
+    border:1px solid #e8eef6;
+    border-radius:24px;
+    background:#fff;
+    box-shadow:0 14px 40px rgba(15,76,129,.08);
+    overflow:hidden;
+}
+
+.license-report-toolbar {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(220px,1fr));
+    gap:1rem;
+    align-items:end;
+    padding:1.35rem;
+    background:linear-gradient(180deg, rgba(248,250,252,.88), #fff);
+}
+
+.license-report-filter {
+    display:block;
+}
+
+.license-report-filter.hidden {
+    display:none;
+}
+
+.license-report-filter label {
+    display:block;
+    margin-bottom:.55rem;
+    color:#0f172a;
+    font-size:.93rem;
+    font-weight:800;
+}
+
+.license-report-native-select {
+    width:100%;
+    height:44px;
+    padding:0 2.4rem 0 1rem;
+    border:1px solid #d8e2ef;
+    border-radius:12px;
+    background:#fff;
+    color:#334155;
+    font:600 .9rem inherit;
+    outline:none;
+}
+
+.license-report-actions,
+.license-report-search {
+    grid-row:2;
+}
+
+.license-report-actions {
+    grid-column:1 / span 2;
+}
+
+.license-report-search {
+    grid-column:3;
+}
+
+.license-report-select {
+    position:relative;
+}
+
+.license-report-select > button,
+.license-report-search input {
+    width:100%;
+    height:44px;
+    border:1px solid #d8e2ef;
+    border-radius:12px;
+    background:#fff;
+    color:#334155;
+    font-family:'Inter', sans-serif;
+    font-size:.9rem;
+    font-weight:600;
+    outline:none;
+    box-shadow:0 6px 18px rgba(15,76,129,.04);
+    transition:border-color .18s ease, box-shadow .18s ease;
+}
+
+.license-report-select > button {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.75rem;
+    padding:0 .9rem;
+    text-align:left;
+}
+
+.license-report-select > button:hover,
+.license-report-select.is-open > button,
+.license-report-search input:focus {
+    border-color:#0F4C81;
+    box-shadow:0 0 0 4px rgba(15,76,129,.09);
+}
+
+.license-report-select > button svg {
+    width:17px;
+    height:17px;
+    color:#64748b;
+    transition:transform .18s ease;
+}
+
+.license-report-select.is-open > button svg {
+    transform:rotate(180deg);
+}
+
+.license-report-select-menu {
+    position:absolute;
+    top:calc(100% + .45rem);
+    left:0;
+    right:0;
+    z-index:50;
+    display:none;
+    max-height:260px;
+    overflow-y:auto;
+    padding:.35rem;
+    border:1px solid #dbe5f0;
+    border-radius:12px;
+    background:#fff;
+    box-shadow:0 18px 42px rgba(15,76,129,.16);
+    scrollbar-width:thin;
+}
+
+.license-report-select.is-open .license-report-select-menu {
+    display:block;
+}
+
+.license-report-select-menu button {
+    width:100%;
+    min-height:42px;
+    display:flex;
+    align-items:center;
+    padding:.55rem .75rem;
+    border:0;
+    border-radius:10px;
+    background:transparent;
+    color:#0f172a;
+    text-align:left;
+    font-size:.9rem;
+    font-weight:700;
+}
+
+.license-report-select-menu button:hover,
+.license-report-select-menu button.is-selected {
+    background:#eef6ff;
+    color:#0F4C81;
+}
+
+.license-report-actions {
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+}
+
+.license-report-primary-button,
+.license-report-export {
+    height:44px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.45rem;
+    border:0;
+    border-radius:12px;
+    font-size:.9rem;
+    font-weight:800;
+    transition:transform .18s ease, box-shadow .18s ease;
+}
+
+.license-report-primary-button {
+    padding:0 1.15rem;
+    background:linear-gradient(135deg, #0F4C81, #1D70B8);
+    color:#fff;
+    box-shadow:0 12px 24px rgba(15,76,129,.18);
+}
+
+.license-report-export {
+    min-width:82px;
+    padding:0 .9rem;
+}
+
+.license-report-export.pdf {
+    color:#dc2626;
+    background:#fee2e2;
+}
+
+.license-report-export.excel {
+    color:#047857;
+    background:#dcfce7;
+}
+
+.license-report-primary-button:hover,
+.license-report-export:hover {
+    transform:translateY(-1px);
+}
+
+.license-report-primary-button svg,
+.license-report-export svg {
+    width:18px;
+    height:18px;
+}
+
+.license-report-search {
+    position:relative;
+}
+
+.license-report-search input {
+    padding:0 2.65rem 0 .95rem;
+}
+
+.license-report-search button {
+    position:absolute;
+    top:50%;
+    right:.38rem;
+    width:32px;
+    height:32px;
+    display:grid;
+    place-items:center;
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    color:#0f172a;
+    transform:translateY(-50%);
+}
+
+.license-report-search button:hover {
+    background:#eef6ff;
+    color:#0F4C81;
+}
+
+.license-report-search svg {
+    width:18px;
+    height:18px;
+}
+
+.license-report-table-wrap {
+    position:relative;
+    min-height:320px;
+    padding:1.25rem;
+    overflow-x:auto;
+    border-top:1px solid #eef2f7;
+}
+
+.license-report-table {
+    width:100%;
+    min-width:900px;
+    overflow:hidden;
+    border:1px solid #edf2f7;
+    border-collapse:separate;
+    border-spacing:0;
+    border-radius:16px;
+    background:#fff;
+    font-size:.875rem;
+}
+
+.license-report-table th,
+.license-report-table td {
+    padding:.85rem 1rem;
+    text-align:left;
+    border-bottom:1px solid #eef2f7;
+}
+
+.license-report-table th {
+    background:#f8fafc;
+    color:#334155;
+    font-weight:800;
+}
+
+.license-report-table .license-report-total-row td {
+    border-bottom:0;
+    background:#eef6fc;
+    color:#0f4c81;
+    font-weight:800;
+}
+
+.license-report-table .license-report-total-row td:first-child {
+    text-align:right;
+    text-transform:uppercase;
+}
+
+.license-report-primary-button:disabled,
+.license-report-export:disabled {
+    cursor:not-allowed;
+    opacity:.5;
+    box-shadow:none;
+}
+
+.license-report-selection-summary {
+    display:flex;
+    flex-wrap:wrap;
+    gap:.75rem 2rem;
+    margin-bottom:1rem;
+    padding:1rem 1.15rem;
+    border:1px solid #dbe7f4;
+    border-left:4px solid #0f4c81;
+    border-radius:14px;
+    background:#f8fbff;
+    color:#334155;
+    font-size:.9rem;
+}
+
+.license-report-selection-summary.hidden,
+.license-report-empty.hidden {
+    display:none;
+}
+
+.license-report-empty {
+    position:relative;
+    min-height:220px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:2rem;
+    text-align:center;
+    color:#64748b;
+    transition:background .18s ease;
+}
+
+.license-report-empty.is-focused {
+    background:rgba(15,76,129,.035);
+}
+
+.license-report-empty-icon {
+    width:54px;
+    height:54px;
+    display:grid;
+    place-items:center;
+    margin-bottom:1rem;
+    border-radius:16px;
+    color:#0F4C81;
+    background:#eef6ff;
+}
+
+.license-report-empty-icon svg {
+    width:26px;
+    height:26px;
+}
+
+.license-report-empty h2 {
+    margin-bottom:.4rem;
+    color:#0f172a;
+    font-size:1.35rem;
+    font-weight:800;
+}
+
+.license-report-empty p {
+    max-width:34rem;
+    font-size:.95rem;
+    line-height:1.55;
+}
+
+.license-report-pagination {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:1rem;
+    padding:0 1.35rem 1.35rem;
+    color:#64748b;
+    font-size:.88rem;
+}
+
+.license-report-pagination label {
+    display:inline-flex;
+    align-items:center;
+    gap:.55rem;
+}
+
+.license-report-pagination select {
+    height:34px;
+    min-width:64px;
+    padding:0 .55rem;
+    border:1px solid #d8e2ef;
+    border-radius:10px;
+    background:#fff;
+    color:#0f172a;
+    font-weight:800;
+}
+
+.license-report-pagination button {
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    border:1px solid #d8e2ef;
+    border-radius:10px;
+    background:#fff;
+    color:#64748b;
+}
+
+.license-report-pagination button:disabled {
+    opacity:.45;
+}
+
+.license-report-stat-panel {
+    margin-top:.25rem;
+}
+
+.license-stat-kpi-grid {
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:1rem;
+    margin-bottom:1.15rem;
+}
+
+.license-stat-kpi {
+    min-height:112px;
+    padding:1.15rem 1.25rem;
+    border:1px solid #e8eef6;
+    border-radius:22px;
+    background:rgba(255,255,255,.92);
+    box-shadow:0 18px 38px rgba(15,23,42,.06);
+}
+
+.license-stat-kpi span {
+    display:block;
+    color:#52657f;
+    font-size:.88rem;
+    font-weight:700;
+}
+
+.license-stat-kpi strong {
+    display:block;
+    margin-top:.85rem;
+    color:#0F4C81;
+    font-size:2rem;
+    line-height:1;
+    font-weight:800;
+}
+
+.license-report-stat-grid {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:1.5rem;
+}
+
+.license-report-stat-card {
+    padding:1.4rem;
+}
+
+.license-report-stat-card.wide {
+    grid-column:1 / -1;
+}
+
+.license-stat-card-header {
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+}
+
+.license-stat-card-header p {
+    margin-bottom:.25rem;
+    color:#64748b;
+    font-size:.78rem;
+    font-weight:800;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+}
+
+.license-report-stat-card h2 {
+    color:#0f172a;
+    font-size:1.05rem;
+    font-weight:800;
+}
+
+.license-report-chart-box {
+    position:relative;
+    height:320px;
+    margin-top:1rem;
+}
+
+.license-report-chart-box.tall {
+    height:360px;
+}
+
+.license-report-chart-box.compact {
+    height:250px;
+    margin-top:0;
+}
+
+.license-payment-status-layout {
+    display:grid;
+    grid-template-columns:minmax(210px, .9fr) minmax(220px, 1fr);
+    gap:1.25rem;
+    align-items:center;
+    margin-top:1rem;
+}
+
+.license-payment-status-list {
+    display:grid;
+    gap:.7rem;
+}
+
+.license-payment-status-item {
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:.75rem;
+    padding:.78rem .9rem;
+    border:1px solid #edf2f7;
+    border-radius:16px;
+    background:#f8fafc;
+}
+
+.license-payment-dot {
+    width:12px;
+    height:12px;
+    border-radius:999px;
+    box-shadow:0 0 0 4px rgba(15,76,129,.06);
+}
+
+.license-payment-status-item strong,
+.license-payment-status-item b {
+    color:#0f172a;
+    font-size:.9rem;
+    font-weight:800;
+}
+
+.license-payment-status-item small {
+    display:block;
+    margin-top:.1rem;
+    color:#64748b;
+    font-size:.76rem;
+    font-weight:600;
+}
+
+.license-category-stat-grid {
+    display:grid;
+    grid-template-columns:minmax(0, 1.05fr) minmax(340px, .95fr);
+    gap:1.35rem;
+    align-items:start;
+}
+
+.license-category-table-wrap {
+    margin-top:1rem;
+    overflow:auto;
+    border:1px solid #e8eef6;
+    border-radius:18px;
+    background:#fff;
+}
+
+.license-category-table {
+    width:100%;
+    border-collapse:collapse;
+    font-family:'Inter', sans-serif;
+    font-size:.88rem;
+}
+
+.license-category-table th,
+.license-category-table td {
+    padding:.85rem 1rem;
+    border-bottom:1px solid #edf2f7;
+    text-align:left;
+    white-space:nowrap;
+}
+
+.license-category-table th {
+    color:#334155;
+    background:#f8fafc;
+    font-weight:800;
+}
+
+.license-category-table td {
+    color:#0f172a;
+    font-weight:600;
+}
+
+@media (max-width:768px) {
+    #licenseMap {
+        min-height:420px;
+    }
+
+    .license-map-card > .relative {
+        min-height:420px;
+    }
+
+    .license-chart-box,
+    .license-chart-box.tall {
+        height:300px;
+    }
+
+    .license-stat-kpi-grid,
+    .license-report-stat-grid,
+    .license-payment-status-layout,
+    .license-category-stat-grid {
+        grid-template-columns:1fr;
+    }
+
+    .license-stat-kpi strong {
+        font-size:1.65rem;
+    }
+
+    .license-report-chart-box,
+    .license-report-chart-box.tall,
+    .license-report-chart-box.compact {
+        height:300px;
+    }
+
+    .license-gis-heading {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .license-gis-map-stage,
+    #licenseGisMap {
+        min-height:500px;
+        height:500px;
+    }
+
+    .license-gis-legend {
+        left:auto;
+        right:12px;
+        width:min(20rem, calc(100% - 5.5rem));
+        min-width:0;
+    }
+
+    .license-gis-pagination {
+        align-items:flex-start;
+        flex-wrap:wrap;
+        justify-content:flex-start;
+    }
+
+    .license-report-toolbar,
+    .license-report-filter {
+        grid-template-columns:1fr;
+        align-items:stretch;
+    }
+
+    .license-report-actions,
+    .license-report-pagination {
+        flex-wrap:wrap;
+        justify-content:flex-start;
+    }
+
+    .license-report-table-wrap {
+        overflow-x:auto;
+    }
+
+    .license-report-table {
+        min-width:720px;
+    }
+}
+
+.license-popup-rich {
+    min-width: 320px;
+    max-width: 420px;
+}
+
+.license-popup-grid {
+    display: grid;
+    grid-template-columns: 1.3fr .9fr;
+    gap: .75rem;
+}
+
+.license-popup-side {
+    display: grid;
+    gap: .5rem;
+    justify-items: center;
+    text-align: center;
+}
+
+.license-popup-photo {
+    width: 140px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.license-more-info-btn {
+    border: none;
+    background: transparent;
+    color: #0F4C81;
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.license-epbt-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+}
+
+.license-epbt-modal.is-open {
+    display: flex;
+}
+
+.license-epbt-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, .45);
+}
+
+.license-epbt-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(560px, 100%);
+    max-height: min(80vh, 720px);
+    overflow: auto;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
+}
+
+.license-epbt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.license-epbt-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.license-epbt-close {
+    border: none;
+    background: transparent;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.license-epbt-body,
+.license-epbt-loader,
+.license-epbt-empty {
+    padding: 1rem 1.25rem 1.25rem;
+}
+
+.license-epbt-body table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.license-epbt-body th,
+.license-epbt-body td {
+    padding: .55rem .35rem;
+    border-bottom: 1px solid #eef2f7;
+    text-align: left;
+    vertical-align: top;
+    font-size: .9rem;
+}
+
+.license-epbt-body th {
+    width: 42%;
+    color: #475569;
+    font-weight: 700;
+}
+
+.license-epbt-empty {
+    color: #b91c1c;
+    font-weight: 700;
+}
+
+.license-map-legend {
+    display: grid;
+    gap: .55rem;
+}

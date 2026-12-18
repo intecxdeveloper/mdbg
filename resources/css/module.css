@@ -1,0 +1,264 @@
+.eis-card{
+    background:white;
+    border-radius:24px;
+    padding:24px;
+    box-shadow:0 8px 30px rgba(0,0,0,.05);
+}
+
+.eis-kpi-card{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,.05);
+}
+
+.eis-kpi-card h3{
+    font-size:14px;
+    color:#64748b;
+}
+
+.eis-kpi-card span{
+    display:block;
+    margin-top:10px;
+    font-size:28px;
+    font-weight:700;
+    color:#0F4C81;
+}
+
+.section-title{
+    font-size:18px;
+    font-weight:600;
+    color:#0f172a;
+}
+
+#map, #gis-map{
+    height:550px;
+    border-radius:16px;
+    overflow:hidden;
+}
+
+#gis-map{
+    height:600px;
+}
+
+.eis-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 10px 25px rgba(15,76,129,0.08);
+    min-height: 380px;
+}
+
+.eis-card-compact {
+    min-height: 0;
+}
+
+.eis-chart-wrap {
+    position: relative;
+    height: 220px;
+    margin-top: 12px;
+}
+
+.eis-chart-wrap--donut {
+    height: 200px;
+    max-width: 260px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.eis-chart-wrap--pie-right {
+    height: 280px;
+    max-width: none;
+}
+
+.eis-card-map {
+    min-height: 0;
+}
+
+.eis-card-summary {
+    min-height: 0;
+    max-height: 550px;
+    overflow-y: auto;
+}
+
+.eis-summary-table-wrap {
+    overflow-x: auto;
+}
+
+.eis-summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.eis-summary-table th,
+.eis-summary-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+}
+
+.eis-summary-table th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.eis-summary-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.module-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.module-tab {
+    padding: 8px 16px;
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    background: #f1f5f9;
+    transition: all 0.2s;
+}
+
+.module-tab:hover {
+    background: #e2e8f0;
+    color: #0F4C81;
+}
+
+.module-tab.active {
+    background: #0F4C81;
+    color: white;
+}
+
+.layer-panel {
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.layer-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 13px;
+    color: #334155;
+}
+
+.data-table-wrap {
+    overflow-x: auto;
+    margin-top: 16px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.data-table th {
+    background: #f8fafc;
+    font-weight: 600;
+}
+
+.eis-map-wrap {
+    position: relative;
+    margin-top: 20px;
+}
+
+.eis-map-legend {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 1000;
+    width: 240px;
+    max-height: 480px;
+    overflow-y: auto;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(15, 76, 129, 0.15);
+    border: 1px solid rgba(15, 76, 129, 0.08);
+}
+
+.eis-map-legend__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.eis-map-legend__title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.eis-map-legend__toggle {
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #0F4C81;
+    font-size: 18px;
+    line-height: 1;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.eis-map-legend__toggle:hover {
+    background: #e2e8f0;
+}
+
+.eis-map-legend--collapsed .eis-map-legend__list {
+    display: none;
+}
+
+.eis-map-legend--collapsed {
+    padding-bottom: 10px;
+}
+
+.eis-map-legend__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 12px;
+    color: #334155;
+    cursor: pointer;
+}
+
+.eis-map-legend__item input {
+    width: 14px;
+    height: 14px;
+    accent-color: #0F4C81;
+}
+
+.eis-map-legend__swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.eis-map-legend__label {
+    flex: 1;
+    line-height: 1.3;
+}

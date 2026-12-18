@@ -1,0 +1,38 @@
+WMS layers (workspace:layer)
+Format: Layer | State | Style | Table | Scheme
+
+MDBG:Padang | hidden | padang_MDBG | Padang | MDBG
+MDBG:Mukim_MDBG | hidden | (default) | Mukim_MDBG | MDBG
+MDBG:Daerah_Perak | hidden | MDBG:Sempadan_negeri | Daerah_Perak | MDBG
+MDBG:Daerah_MDBG | hidden | (default) | Daerah_MDBG | MDBG
+MDBG:gunatanah_zoning_shp | hidden | (default) | gunatanah_zoning_shp | MDBG
+MDBG:Sungai_MDBG | hidden | MDBG_Sungai | Sungai_MDBG | MDBG
+MDBG:Gunatanah_Semasa | hidden | gunatanah_semasa | Gunatanah_Semasa | MDBG
+MDBG:LOT_NDCDB_MDBG | hidden | (default) | LOT_NDCDB_MDBG | MDBG
+MDBG:lampu_jalan | hidden | MDBG_lampuJln | lampu_jalan | MDBG
+MDBG:letak_kenderaan_shp | hidden | letak_kenderaan_shp | letak_kenderaan_shp | MDBG
+MDBG:Jalan_MDBG | hidden | (default) | Jalan_MDBG | MDBG
+MDBG:kaw_oper_shp | hidden | (default) | kaw_oper_shp | MDBG
+MDBG:Taman_MDBG | hidden | (default) | Taman_MDBG | MDBG
+MDBG:Pt_Mula_JRB | hidden | point_mula_jrb_plb | Pt_Mula_JRB | MDBG
+MDBG:Pt_Mula_PLB | hidden | point_mula_jrb_plb | Pt_Mula_PLB | MDBG
+MDBG:Pt_Akhir_JRB | hidden | point_akhir_jrb_plb | Pt_Akhir_JRB | MDBG
+MDBG:Pt_Akhir_PLB | hidden | point_akhir_jrb_plb | Pt_Akhir_PLB | MDBG
+MDBG:Pt_Arah | hidden | papan_tanda_arah | Pt_Arah | MDBG
+MDBG:Pt_Nm_Jln | hidden | papan_tanda_jalan | Pt_Nm_Jln | MDBG
+MDBG:Pt_Nm_Tmn | hidden | papan_tanda_taman | Pt_Nm_Tmn | MDBG
+MDBG:Pt_Amaran | hidden | papan_tanda_amaran | Pt_Amaran | MDBG
+MDBG:bonggol | hidden | bonggol | bonggol | MDBG
+MDBG:Penilaian | hidden | Penilaian_Icon | Penilaian | MDBG
+MDBG:pelesenan | hidden | Pelesenan_Icon | pelesenan | MDBG
+MDBG:sewaan | hidden | Sewaan_Icon | sewaan | MDBG
+MDBG:harta | hidden | Harta_Icon | harta | MDBG
+MDBG:tanah_lapang_shp | hidden | (default) | tanah_lapang_shp | MDBG
+MDBG:CBK | hidden | CBK_Icon | CBK | MDBG
+MDBG:Jln_marris_JRB | visible | (default) | Jln_marris_JRB | MDBG
+MDBG:Jln_marris_PLB | visible | (default) | Jln_marris_PLB | MDBG
+MDBG:Belanja_merge | hidden | (default) | Belanja_merge | MDBG
+MDBG:Sungai Terap_merge | hidden | (default) | Sungai Terap_merge | MDBG
+MDBG:Sungai Raia_merge | hidden | (default) | Sungai Raia_merge | MDBG
+MDBG:Tg.Tualang_merge | hidden | (default) | Tg.Tualang_merge | MDBG
+MDBG:Ulu_Kinta_merge | hidden | (default) | Ulu_Kinta_merge | MDBG

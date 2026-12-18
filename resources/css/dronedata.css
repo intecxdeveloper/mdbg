@@ -1,0 +1,950 @@
+* {
+    box-sizing: border-box;
+    font-family: 'DM Sans', sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #eef3f8;
+    color: #172033;
+}
+
+.drone-nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 9999;
+    height: 72px;
+    border-bottom: 1px solid rgba(15, 76, 129, .08);
+    background: rgba(255, 255, 255, .96);
+    backdrop-filter: blur(12px);
+}
+
+.drone-nav-inner {
+    width: min(100%, 1600px);
+    height: 100%;
+    margin: auto;
+    padding: 0 22px;
+    display: grid;
+    grid-template-columns: minmax(270px, 1fr) auto minmax(360px, 1fr);
+    align-items: center;
+}
+
+.drone-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.drone-nav-brand img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+}
+
+.drone-nav-brand h1 {
+    margin: 0;
+    color: #a00088;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.drone-nav-brand p {
+    margin: 2px 0 0;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.drone-nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 54px;
+}
+
+.nav-link {
+    position: relative;
+    padding: 8px 0;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #a00088;
+}
+
+.nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    width: 70px;
+    height: 4px;
+    border-radius: 99px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #ec00c7, #6d005f);
+}
+
+.drone-nav-user {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.drone-nav-user > span:first-child {
+    color: #64748b;
+    font-size: 10px;
+}
+
+.drone-nav-user a {
+    color: #475569;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .2s ease;
+}
+
+.drone-nav-user a:hover {
+    color: #0F4C81;
+}
+
+.drone-avatar {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #a00088;
+    color: #fff;
+    font-weight: 800;
+}
+
+.drone-main {
+    width: min(1500px, calc(100% - 64px));
+    min-height: calc(100vh - 72px);
+    margin: 0 auto;
+    padding: 96px 0 42px;
+}
+
+.drone-dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(360px, .75fr);
+    gap: 26px;
+}
+
+.drone-card {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e8eef5;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .06);
+}
+
+.drone-card h2 {
+    margin: 0 0 18px;
+    color: #27415f;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+
+.drone-card-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+}
+
+.drone-card-title-row h2 {
+    margin: 0;
+}
+
+.drone-map-hint {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.drone-map-wrapper {
+    position: relative;
+    height: 610px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #cfe7ef;
+}
+
+.drone-dashboard-legend {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 550;
+    width: min(280px, calc(100% - 24px));
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .12);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+}
+
+.drone-dashboard-legend-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.drone-dashboard-legend-head h3 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.drone-dashboard-legend-head button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.drone-dashboard-legend-head button:hover {
+    background: #f1f5f9;
+}
+
+.drone-dashboard-legend-head svg {
+    width: 18px;
+    height: 18px;
+    transition: transform .2s ease;
+}
+
+.drone-dashboard-legend-head svg.rotate-180 {
+    transform: rotate(180deg);
+}
+
+.drone-dashboard-legend-body {
+    max-height: 420px;
+    overflow: auto;
+    padding: 10px 12px 14px;
+}
+
+.drone-dashboard-legend-body.collapsed {
+    display: none;
+}
+
+.drone-dashboard-legend .drone-layer-group {
+    margin-bottom: 12px;
+}
+
+.drone-dashboard-legend .drone-layer-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.drone-dashboard-legend .drone-layer-option.active {
+    color: #a00088;
+}
+
+.aerial-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.aerial-modal.open {
+    display: flex;
+}
+
+.aerial-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, .55);
+}
+
+.aerial-modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(960px, 100%);
+    max-height: calc(100vh - 36px);
+    overflow: auto;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
+}
+
+.aerial-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px 8px;
+}
+
+.aerial-modal-header h2 {
+    margin: 0;
+    color: #a00088;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.aerial-modal-meta {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.aerial-modal-close {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.aerial-modal-status {
+    margin: 0;
+    padding: 0 20px 12px;
+    color: #475569;
+    font-size: 13px;
+}
+
+.aerial-modal-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px 12px;
+}
+
+.aerial-tab {
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 8px 14px;
+    background: #fff;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.aerial-tab.active {
+    border-color: #a00088;
+    background: #fdf2f8;
+    color: #a00088;
+}
+
+.aerial-modal-body {
+    padding: 0 20px 20px;
+}
+
+.aerial-pane {
+    display: none;
+    height: min(520px, 62vh);
+    overflow: hidden;
+    border-radius: 14px;
+    background: #0f172a;
+}
+
+.aerial-pane.active {
+    display: block;
+}
+
+.aerial-pane iframe,
+.aerial-pane video,
+.aerial-explore-map {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #0f172a;
+}
+
+.aerial-video-empty {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 24px;
+    color: #cbd5e1;
+    font-size: 14px;
+    text-align: center;
+}
+
+.aerial-video-empty.hidden,
+.aerial-pane video.hidden {
+    display: none;
+}
+
+#droneMap {
+    width: 100%;
+    height: 100%;
+}
+
+.map-coordinates {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 500;
+    display: grid;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .78);
+    color: #64748b;
+    font-size: 12px;
+}
+
+.drone-map-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    z-index: 560;
+    max-width: min(420px, calc(100% - 32px));
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, .88);
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 8px);
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.drone-map-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.administration-content {
+    min-height: 610px;
+}
+
+.administration-card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.administration-row {
+    display: grid;
+    grid-template-columns: 1.55fr .85fr;
+    gap: 12px;
+    align-items: center;
+    padding: 13px 8px;
+    border-bottom: 1px solid #dbe2ea;
+    font-size: 14px;
+}
+
+.administration-heading {
+    font-size: 15px;
+}
+
+.administration-mukim-heading {
+    margin-top: 13px;
+}
+
+.administration-population {
+    display: flex;
+    gap: 25px;
+    margin-top: 18px;
+    font-size: 15px;
+}
+
+.administration-source {
+    margin: 20px 0 0;
+    font-size: 12px;
+    font-style: italic;
+}
+
+.data-loading,
+.data-error {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+}
+
+.data-loading svg {
+    animation: spin 1s linear infinite;
+}
+
+.data-retry-btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 12px;
+    background: #a00088;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.data-retry-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(160, 0, 136, .18);
+}
+
+footer {
+    padding: 20px;
+    border-top: 1px solid #e2e8f0;
+    color: #94a3b8;
+    background: #fff;
+    font-size: 11px;
+    text-align: center;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 1100px) {
+    .drone-nav-inner {
+        grid-template-columns: 1fr auto;
+    }
+
+    .drone-nav-menu {
+        display: none;
+    }
+
+    .drone-dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .drone-main {
+        width: min(100% - 28px, 900px);
+    }
+}
+
+@media (max-width: 700px) {
+    .drone-nav-user > span,
+    .drone-nav-user a,
+    .drone-nav-brand p {
+        display: none;
+    }
+
+    .drone-nav-brand h1 {
+        font-size: 18px;
+    }
+
+    .drone-map-wrapper {
+        height: 500px;
+    }
+}
+
+/* DRONE GIS */
+.drone-gis-page {
+    min-height: 100vh;
+    padding-top: 72px;
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+}
+
+.drone-gis-sidebar {
+    border-right: 1px solid #dfe6ee;
+    background: #fff;
+}
+
+.drone-gis-sidebar > div {
+    height: 76px;
+    padding: 0 34px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-left: 4px solid #ec00c7;
+    background: linear-gradient(90deg, rgba(236, 0, 199, .1), transparent);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.drone-gis-sidebar svg {
+    width: 17px;
+}
+
+.drone-gis-content {
+    min-width: 0;
+    padding: 30px 34px 45px;
+}
+
+.drone-gis-title-row {
+    min-height: 54px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.drone-gis-title-row h2 {
+    margin: 0;
+    color: #27415f;
+    font-size: 17px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.drone-gis-title-row p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.drone-gis-title-row p.ready {
+    color: #078846;
+}
+
+.drone-gis-title-row p.error {
+    color: #dc2626;
+}
+
+.drone-layer-switch {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #334155;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.drone-layer-switch input {
+    position: absolute;
+    opacity: 0;
+}
+
+.drone-layer-switch > span {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    border-radius: 99px;
+    background: #cbd5e1;
+    transition: .2s;
+}
+
+.drone-layer-switch > span::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .2);
+    transition: .2s;
+}
+
+.drone-layer-switch input:checked + span {
+    background: #ec4899;
+}
+
+.drone-layer-switch input:checked + span::after {
+    transform: translateX(18px);
+}
+
+.drone-gis-map-wrapper {
+    position: relative;
+    height: 630px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #add8e6;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .14);
+}
+
+#droneGisMap {
+    width: 100%;
+    height: 100%;
+}
+
+.drone-gis-tools {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 500;
+    display: grid;
+    gap: 10px;
+}
+
+.drone-gis-tools button {
+    width: 45px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: rgba(237, 249, 253, .9);
+    color: #142033;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .3);
+    cursor: pointer;
+    transition: transform .18s, background .18s;
+}
+
+.drone-gis-tools button:hover {
+    z-index: 2;
+    background: #fff;
+    transform: translateX(3px);
+}
+
+.drone-gis-tools svg {
+    width: 22px;
+    height: 22px;
+}
+
+.drone-basemap-panel,
+.drone-layer-panel {
+    position: absolute;
+    z-index: 510;
+    display: none;
+    background: rgba(255, 255, 255, .9);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .14);
+}
+
+.drone-basemap-panel {
+    top: 12px;
+    left: 67px;
+    width: 165px;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.drone-basemap-panel.show,
+.drone-layer-panel.show {
+    display: grid;
+}
+
+.drone-basemap-panel label {
+    padding: 7px 3px;
+    font-size: 12px;
+}
+
+.drone-basemap-panel input {
+    accent-color: #ec00c7;
+}
+
+.drone-layer-panel {
+    top: 0;
+    right: 0;
+    width: 275px;
+    max-height: 100%;
+    padding: 16px;
+    overflow-y: auto;
+    border-radius: 0 14px 14px 0;
+    font-size: 11px;
+}
+
+.drone-layer-panel h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+}
+
+.drone-layer-group {
+    display: grid;
+    gap: 7px;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, .35);
+}
+
+.drone-layer-group > div,
+.drone-layer-option,
+.mukim-key {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.drone-layer-option {
+    cursor: pointer;
+}
+
+.drone-layer-option input {
+    width: 16px;
+    height: 16px;
+    accent-color: #ec4899;
+}
+
+.drone-layer-option.active {
+    color: #8f007a;
+}
+
+.drone-layer-option.disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.drone-legend-line {
+    width: 19px;
+    height: 3px;
+    flex: 0 0 auto;
+    background: #0f4c81;
+}
+
+.road-plus { background: #46db14; }
+.road-raya { background: #cc6500; }
+.road-jkr { background: #ff9f00; }
+.road-majlis { background: #0a2c65; }
+.river { background: #3b82f6; }
+
+.drone-outline {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border: 2px solid;
+}
+
+.drone-outline.negeri {
+    border-color: #ef4444;
+    border-style: dashed;
+}
+
+.drone-outline.daerah {
+    border-color: #ff1d25;
+}
+
+.drone-outline.operasi {
+    border-color: #ff5d00;
+}
+
+.drone-outline.taman {
+    border-color: #22c55e;
+}
+
+.drone-outline.lot {
+    border-color: #94a3b8;
+}
+
+.mukim-key,
+.land-key {
+    padding-left: 23px;
+}
+
+.mukim-key > span,
+.land-key > span,
+.catalog-key {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border: 1px solid #334155;
+    background: var(--key);
+}
+
+.land-key {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.drone-catalog-note {
+    margin: 0 0 3px;
+    color: #94a3b8;
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.drone-coordinate-box {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 500;
+    display: grid;
+    gap: 1px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, .82);
+    color: #64748b;
+    font-size: 11px;
+}
+
+.drone-file-table {
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.drone-file-header {
+    min-width: 850px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr .7fr;
+    gap: 14px;
+    padding: 13px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.drone-file-empty {
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.drone-file-empty svg {
+    width: 19px;
+}
+
+@media (max-width: 900px) {
+    .drone-gis-page {
+        grid-template-columns: 1fr;
+    }
+
+    .drone-gis-sidebar {
+        display: none;
+    }
+
+    .drone-gis-content {
+        padding: 24px 14px;
+    }
+
+    .drone-gis-map-wrapper {
+        height: 560px;
+    }
+
+    .drone-file-table {
+        overflow-x: auto;
+    }
+}
